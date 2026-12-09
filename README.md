@@ -5,7 +5,6 @@ LSTM/MoE research: [protocol and commands](docs/research/lstm-moe.md).
 
 An experimental [Java Paper execution service](docs/operations/java-paper-execution.md) adds an independent PostgreSQL ledger and official IBKR adapter. Its CLI stays offline; Python remains the operational executor.
 
-
 This project studies quantitative strategies and factors across global markets. It includes tools for preparing data, testing ideas and tracking results, as well as the infrastructure used for the 2026 Hong Kong quantitative trading competition.
 
 Code, project data and private configuration use the `global-market-research` namespace. The 2026 competition execution tools remain part of the repository. For an older installation, follow the [recorded data and configuration migration](docs/operations/data-root-migration.md) so existing datasets, consumed budgets and operational state are preserved.

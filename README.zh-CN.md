@@ -5,7 +5,6 @@ LSTM/MoE 研究：[实验协议与运行命令](docs/research/lstm-moe.zh-CN.md)
 
 试验性的 [Java Paper 执行服务](docs/operations/java-paper-execution.zh-CN.md)提供独立 PostgreSQL 账本和官方 IBKR 适配器。CLI 保持离线，实际执行仍由 Python 负责。
 
-
 这个项目研究全球市场的量化策略和因子。你可以用它整理行情数据、试跑交易策略，再把过程和结果保存下来。项目也保留了 2026 年香港量化交易比赛使用的基础设施。
 
 代码、项目数据和私有配置统一使用 `global-market-research` 命名，仓库内继续保留比赛执行工具。旧安装请遵循[有记录的数据与配置迁移流程](docs/operations/data-root-migration.zh-CN.md)，保留已有数据、已消耗预算及运行状态。
