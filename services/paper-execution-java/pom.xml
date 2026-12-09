@@ -2,15 +2,16 @@
   <modelVersion>4.0.0</modelVersion>
   <parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId><version>4.2.0</version><relativePath/></parent>
   <groupId>org.globalmarket</groupId><artifactId>paper-execution</artifactId><version>0.1.0-SNAPSHOT</version>
-  <properties><java.version>21</java.version><paper.build.directory>${java.io.tmpdir}/gmr-paper-java-build</paper.build.directory></properties>
+  <properties><java.version>21</java.version><paper.variant>core</paper.variant><paper.build.directory>${java.io.tmpdir}/gmr-paper-java-${paper.variant}</paper.build.directory></properties>
   <dependencies>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter</artifactId></dependency>
     <dependency><groupId>org.postgresql</groupId><artifactId>postgresql</artifactId><version>42.7.8</version></dependency>
     <dependency><groupId>com.fasterxml.jackson.core</groupId><artifactId>jackson-databind</artifactId><version>2.20.1</version></dependency>
+    <dependency><groupId>com.fasterxml.jackson.datatype</groupId><artifactId>jackson-datatype-jsr310</artifactId><version>2.20.1</version></dependency>
     <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>
   </dependencies>
   <profiles>
-    <profile><id>ibkr</id>
+    <profile><id>ibkr</id><properties><paper.variant>ibkr</paper.variant><spring-boot.repackage.skip>true</spring-boot.repackage.skip></properties>
       <dependencies>
         <dependency><groupId>com.ib</groupId><artifactId>tws-api</artifactId><version>1050.02</version></dependency>
         <dependency><groupId>com.google.protobuf</groupId><artifactId>protobuf-java</artifactId><version>4.29.5</version></dependency>

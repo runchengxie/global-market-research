@@ -2,6 +2,8 @@
 
 [English](architecture.md)
 
+试验性的 [Java Paper 执行候选](operations/java-paper-execution.zh-CN.md)位于 `services/paper-execution-java`，独立使用 Maven 和 CI。它不改变 Python 的职责、研究依赖或当前账户执行者。运行切换仍需单独完成人工监督的 Paper 生命周期验证。
+
 项目继续放在一个仓库里，队员拿到代码就能独立安装和运行，无需其他 `quant-*` 仓库。模块按量化工作流程划分职责。研究产出证据，经过单独审查的目标文件才可以进入以 Paper 为默认环境的执行流程。
 
 比赛专属的离线研究和数据准备由本仓库维护，共享生产数据仍归外部权威所有者。团队入口只配置外部路径，不搜索相邻仓库源码。

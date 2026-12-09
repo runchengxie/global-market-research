@@ -1,0 +1,72 @@
+# Java Paper 执行迁移试验
+
+[English](java-paper-execution.md) · [发布检查](release-checks.md)
+
+Java 服务目前是通过离线验证的迁移候选，实际执行仍由 Python 负责。安装和构建不会切换账户、定时任务、Gateway 会话或执行配置。打包后的 CLI 只提供 `status` 和离线 `plan`，不能连接券商或下单。
+
+## 构建与离线验证
+
+使用 JDK 21 和 Maven 3.9.12 或更新版本。Python 研究环境不需要安装这些工具。准备独立的 PostgreSQL 18 测试数据库，不使用生产数据或用户。`PAPER_TEST_JDBC_URL` 必须指向该数据库。测试创建独立的 `paper_test_*` schema 和子 JVM，不调用 Gateway。
+
+```bash
+export PAPER_TEST_JDBC_URL='jdbc:postgresql://localhost:5432/paper_java_test?user=paper_ci&password=synthetic_ci_only'
+mvn -B -f services/paper-execution-java/pom.xml \
+  -Dpaper.build.directory="$DATA_ROOT/global-market-research/tasks/java-validation/core" verify
+java -jar "$DATA_ROOT/global-market-research/tasks/java-validation/core/paper-execution-0.1.0-SNAPSHOT.jar" status
+```
+
+预期状态为 `execution=disabled`、`broker=not_connected`。Maven 依赖使用指定的外部缓存，构建目录放在源码之外，各任务使用独立路径。缺少测试数据库时测试失败，不跳过 PostgreSQL 或强制终止后的恢复测试。报告保留在私人数据目录。
+
+独立的 `Java Paper execution` 工作流先在未安装 IBKR SDK 时验证核心，再用单独的构建目录编译官方适配器并执行测试。CI 使用合成样本和独立 PostgreSQL 服务。
+
+## 官方 SDK profile
+
+适配器固定使用官方 TWS API `1050.02`。准备脚本分别校验 Linux 安装包与 Java JAR 的 SHA256。官方 stable URL 会变化，哈希变化时必须重新审查依赖。
+
+```bash
+export SDK_WORK="$DATA_ROOT/global-market-research/tasks/java-validation/sdk"
+bash services/paper-execution-java/scripts/prepare-ibkr-sdk.sh
+mvn -B -f services/paper-execution-java/pom.xml -Pibkr \
+  -Dpaper.build.directory="$DATA_ROOT/global-market-research/tasks/java-validation/ibkr" verify
+```
+
+`SDK_WORK` 必须是源码之外尚不存在的绝对路径。先设置 `JAVA_HOME`，可以用 `MVN` 选择 Maven 可执行文件，用标准 `MAVEN_ARGS` 指定外部缓存和设置文件。脚本仅下载和安装 SDK，不安装、启动或登录 Gateway。其他系统可获取同版本官方 API，校验 JAR 后安装为 `com.ib:tws-api:1050.02`。SDK 自带许可证及声明，仓库不复制其源码，SDK profile 不生成捆绑 SDK 的 Spring Boot 可执行 JAR。
+
+以下来源核对于 2026-12-09：[官方 SDK 下载](https://download2.interactivebrokers.com/installers/tws-api/index.html)、[API 文档](https://www.interactivebrokers.com/docs/tws-api)、[Spring Boot 环境要求](https://docs.spring.io/spring-boot/system-requirements.html)。
+
+## 文件契约、计划与预检
+
+CLI 读取原始 v1 `targets.json` 和单独的 JSON 对象 `lineage.json`。与 Python 兼容加载器相比，Java 暂不接受内嵌或 envelope lineage，也不接受 v2 interchange。执行范围限于 JP/US 股票及已有单位手数的日本 ETF。未知字段、数字类型权重、重复 JSON 键、市场与代码不符、权重总和超限，以及 lineage 策略或市场冲突都会被拒绝。两份原始文件的 SHA256 均被保留。
+
+```bash
+java -jar "$DATA_ROOT/global-market-research/tasks/java-validation/core/paper-execution-0.1.0-SNAPSHOT.jar" \
+  plan /absolute/targets.json /absolute/lineage.json /absolute/facts.json 2026-12-09T15:00:00Z
+```
+
+`facts.json` 是私人 `Planner.Facts` 快照，包括账户、以基础币种表示的净值和已结算现金、快照时间、风险上限、停止开关状态，以及按标准代码索引的合约 ID、币种、手数、买卖价、行情时间、实时/资格/开市标志、转基础币种汇率、当前持仓、最小价位和本交易时段结束时间。数值保持十进制，时间使用 UTC ISO 8601。离线计划按提供的时间复现，输出只作为证据。意图 ID 绑定输入文件、账户和代码，刷新行情不会产生第二个 ID。
+
+计划先按整手向下取整目标持仓，再减去现有持仓，预留 0.5% 现金缓冲并检查单笔名义金额。不平掉未列出的持仓，不自动换汇。Java 券商路径目前要求股票币种等于账户基础币种，现有 SGD/USD 资金处理仍归 Python。未支持的币种、价位或手数会停止执行，不自动回退。
+
+`IbkrFacts` 单独查询账户资金和持仓、确认唯一合约、请求并及时取消实时行情订阅，并核对行情类型、最小价位和交易所时区下带日期的常规交易时段。缺少查询结束标记、延迟行情、休市、持仓变化或无法识别的时段格式会阻塞账户。买卖价分别保留接收时间，来源实际新鲜度仍需 Paper 验证。`ExecutionSafety` 在发送前刷新这些事实，并在查询完成后复查交易时段和私人绝对路径下的停止开关，并阻止其他未完成订单。仅支持常规时段、无做空、基础币种已有资金支持的 DAY 限价单。离线文件不能替代券商预检。
+
+## 账本与恢复
+
+`Ledger` 在选定数据库 schema 中创建初始 `paper_*` 表。未来启用时使用专用运行数据库和角色，不指向无关数据库。必须先明确审查并初始化起始持仓，不能在重启时自动采纳券商持仓。
+
+每个账户会话持有数据库 advisory lock。发送前先持久化不可变意图、券商 client/order/reference 身份和 `SUBMISSION_UNKNOWN`。重复请求返回已有意图，同 ID 内容变化会永久阻塞账户。事件和投影在同一事务提交。原始 IBKR 回调保留永久身份、成交 ID、价格、数量和券商时间。重复成交 ID 不会重复增加成交量，冲突证据和成交修正/撤销必须人工核对，普通对账不能清除这类阻塞。
+
+超时、断线、撤单尝试或查询不完整都会保留持久阻塞。恢复查询未完成订单、已完成订单、成交和持仓，记录请求 ID 与结束标记，核对所有已知订单，并比较实际持仓与已审查起始持仓加成交的结果。空结果不授权重发。IBKR 已完成订单和成交查询存在可见时间范围，历史订单不可见时，第一版继续阻塞，不自动清理历史或重置基线。旧 JSONL 日志、运行声明和不确定状态标记全部保留，不自动导入或删除。
+
+## 人工切换与回滚门槛
+
+目前未执行运行切换。Java 适配器的显式库连接仅接受回环地址下的 Paper 端口，并要求确认 managed Paper 账户。开发者可以将 `IbkrSocket`、`IbkrFacts`、`ExecutionSafety` 和 `IbkrBroker.attach` 与账户账本会话组合。CLI 不提供下单、后台驻留激活或自动登录。
+
+运行前必须逐项完成以下检查。
+
+1. 停止该账户的 Python 执行器和调度，确认没有未管理或结果不确定的订单，保留全部旧状态和证据。
+2. 明确审查 Paper 账户、client ID、数据库、起始持仓、停止开关、产品范围、资金币种和固定部署源码版本。
+3. 分别授权连接与合约确认，再人工监督提交、撤单、部分/全部成交、强制终止、重启和对账。
+4. 用相同的保留输入比较 Python/Java 计划。已支持范围内的数量、币种、手数、限价和风控决策必须一致。
+5. 同一账户只分配一个执行器。Java 数据库锁与 Python 文件锁不能保证跨语言互斥。变更执行归属前，保留重启和对账证据。
+
+验证失败时先禁用 Java，核对全部订单后再启动 Python。不能自动重放任一系统的意图，也不能删除不确定状态。本次迁移授权不包含实盘交易。

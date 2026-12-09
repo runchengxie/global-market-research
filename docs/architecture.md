@@ -2,6 +2,8 @@
 
 [简体中文](architecture.zh-CN.md)
 
+The experimental [Java Paper execution candidate](operations/java-paper-execution.md) lives in `services/paper-execution-java` with its own Maven build and CI. It does not change Python ownership, research dependencies or the active account executor. Operational cutover requires separate supervised Paper lifecycle evidence.
+
 The project stays in one repository so a teammate can install and run it without other `quant-*` checkouts. Modules follow the research and trading workflow. Research produces evidence; only a separately reviewed target handoff can enter the Paper-first execution path.
 
 Competition-specific offline research and data preparation belong to this repository. Shared production datasets remain with their authoritative external owners. The team entry configures external paths and never discovers sibling source.

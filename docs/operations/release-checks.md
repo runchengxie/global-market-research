@@ -32,3 +32,7 @@ The schema/runtime HK discrepancy and external producer field/lineage naming dif
 ## Optional Paper login helper
 
 The [Paper Gateway helper](gateway-login.md) ([简体中文](gateway-login.zh-CN.md)) has separate installation, authentication and activation checks. Its local preflight does not establish API or historical-data readiness, and does not authorize orders.
+
+## Experimental Java migration
+
+The [Java candidate](java-paper-execution.md) ([简体中文](java-paper-execution.zh-CN.md)) has separate offline PostgreSQL and official-SDK tests. The limitations above describe the Python operational baseline. Java persists client/broker identities in its own ledger, but no supervised broker lifecycle or operational cutover is verified. Its packaged CLI cannot submit or connect. Keep Python journals and run claims; do not run both executors against one account.

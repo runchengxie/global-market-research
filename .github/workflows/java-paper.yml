@@ -1,0 +1,39 @@
+name: Java Paper execution
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  java-paper:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: paper_ci
+          POSTGRES_PASSWORD: synthetic_ci_only
+          POSTGRES_DB: paper_java_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U paper_ci -d paper_java_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PAPER_TEST_JDBC_URL: jdbc:postgresql://localhost:5432/paper_java_test?user=paper_ci&password=synthetic_ci_only
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Verify core without IBKR SDK
+        run: mvn -B -f services/paper-execution-java/pom.xml -Dpaper.build.directory="$RUNNER_TEMP/paper-core" verify
+      - name: Check default remains disconnected
+        run: java -jar "$RUNNER_TEMP/paper-core/paper-execution-0.1.0-SNAPSHOT.jar" status
+      - name: Install checksum-pinned official SDK externally
+        env:
+          SDK_WORK: ${{ runner.temp }}/paper-sdk
+        run: bash services/paper-execution-java/scripts/prepare-ibkr-sdk.sh
+      - name: Compile official SDK adapter and run callbacks and recovery tests
+        run: mvn -B -f services/paper-execution-java/pom.xml -Pibkr -Dpaper.build.directory="$RUNNER_TEMP/paper-ibkr" verify

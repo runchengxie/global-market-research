@@ -29,11 +29,11 @@ Files: `services/paper-execution-java/pom.xml`, `src/main/java/org/globalmarket/
 Interfaces: immutable intent, order and event records; `Ledger.admit`,
 `Ledger.apply`, account session and `Executor.submit/reconcile`.
 
-- [ ] Write tests for duplicate admission, conflicts, partial fill/cancel,
+- [x] Write tests for duplicate admission, conflicts, partial fill/cancel,
   timeout, incomplete recovery and real process kill/restart.
-- [ ] Run tests and observe missing lifecycle behavior.
-- [ ] Implement transactional ledger and fail-closed simulator execution.
-- [ ] Run unit and isolated PostgreSQL suites; commit.
+- [x] Run tests and observe missing lifecycle behavior.
+- [x] Implement transactional ledger and fail-closed simulator execution.
+- [x] Run unit and isolated PostgreSQL suites; commit.
 
 ### Task 2: Input planning and IBKR boundary
 
@@ -43,20 +43,20 @@ matching tests and shared v1 fixtures.
 Interfaces: validated handoff becomes decimal order intents using explicit market
 facts; broker callback identities become ledger events and complete snapshots.
 
-- [ ] Write rejection/planning tests and broker callback/recovery tests.
-- [ ] Observe failures, implement v1 planning and the official SDK adapter.
-- [ ] Compile pinned SDK profile and run callback tests with no Gateway.
-- [ ] Commit adapter and contract work.
+- [x] Write rejection/planning tests and broker callback/recovery tests.
+- [x] Observe failures, implement v1 planning and the official SDK adapter.
+- [x] Compile pinned SDK profile and run callback tests with no Gateway.
+- [x] Commit adapter and contract work.
 
 ### Task 3: Independent delivery
 
 Files: Spring entry point, local CLI, Java CI workflow, bilingual service and
 operations docs, architecture and release-check links.
 
-- [ ] Add default-disabled CLI acceptance test and execute it before wiring.
-- [ ] Implement local control and independent CI, document exact commands.
-- [ ] Run Java verification and existing root checks; independent branch review.
-- [ ] Fix substantive findings with regression tests; commit and deliver PR.
+- [x] Add default-disabled CLI acceptance test and execute it before wiring.
+- [x] Implement local control and independent CI, document exact commands.
+- [x] Run Java verification and existing root checks; independent branch review.
+- [x] Fix substantive findings with regression tests; commit and deliver PR.
 - [ ] Merge after applicable checks, verify and clean only this task's resources.
 
 ## Progress
@@ -64,3 +64,5 @@ operations docs, architecture and release-check links.
 Design approved in conversation on 2026-12-09. Native serial implementation is used
 because lifecycle, database and broker contracts share state. Builder review added
 coverage requirements, mandatory official SDK compilation and strict recovery.
+
+Independent review found five substantive lifecycle/timing issues. Each was reproduced by a regression test and fixed before delivery: raw evidence without committed projection, STOP created during queries, crossing the close, pending submission states, and serial snapshot latency. Streaming quote receipt times and explicit session closing times now bound final checks. No deferred review findings.
