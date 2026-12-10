@@ -1,0 +1,9 @@
+{
+  "schema_version": "paper.probe.config.v1",
+  "account": "DU_REPLACE_WITH_REVIEWED_ACCOUNT",
+  "host": "127.0.0.1",
+  "port": 4002,
+  "client_id": 71,
+  "symbols": ["AAPL.US"],
+  "timeout_seconds": 30
+}

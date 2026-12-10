@@ -11,8 +11,25 @@ public final class IbkrSocket implements IbkrBroker.Wire, IbkrFacts.Wire, AutoCl
   private final String account;
   private final int clientId;
   private volatile boolean stopped;
+  private final boolean readOnly;
+  private final java.util.function.Supplier<java.net.Socket> socketFactory;
 
   public IbkrSocket(IbkrCallbacks callbacks, String account, int clientId) {
+    this(callbacks, account, clientId, false);
+  }
+
+  public IbkrSocket(IbkrCallbacks callbacks, String account, int clientId, boolean readOnly) {
+    this(callbacks, account, clientId, readOnly, java.net.Socket::new);
+  }
+
+  IbkrSocket(
+      IbkrCallbacks callbacks,
+      String account,
+      int clientId,
+      boolean readOnly,
+      java.util.function.Supplier<java.net.Socket> socketFactory) {
+    this.socketFactory = socketFactory;
+    this.readOnly = readOnly;
     Order.require(account.matches("DU[A-Za-z0-9_]+") && clientId > 0, "paper_identity_required");
     this.callbacks = callbacks;
     this.account = account;
@@ -21,45 +38,83 @@ public final class IbkrSocket implements IbkrBroker.Wire, IbkrFacts.Wire, AutoCl
   }
 
   public void connect(String host, int port, boolean explicitlyAuthorized) {
+    connect(host, port, explicitlyAuthorized, Duration.ofSeconds(10));
+  }
+
+  public void connect(String host, int port, boolean explicitlyAuthorized, Duration budget) {
     Order.require(
         explicitlyAuthorized && host.equals("127.0.0.1") && (port == 4002 || port == 7497),
         "explicit_loopback_paper_connection_required");
-    client.eConnect(host, port, clientId);
-    if (!client.isConnected()) throw new IllegalStateException("paper_connection_failed");
-    var reader = new EReader(client, signal);
-    reader.start();
-    var thread =
-        new Thread(
+    Order.require(
+        budget != null && budget.toMillis() > 0 && budget.compareTo(Duration.ofSeconds(60)) <= 0,
+        "bounded_connection_budget_required");
+    long deadline = System.nanoTime() + budget.toNanos();
+    var raw = socketFactory.get();
+    var timer =
+        java.util.concurrent.Executors.newSingleThreadScheduledExecutor(
+            r -> {
+              var t = new Thread(r, "ibkr-connect-deadline");
+              t.setDaemon(true);
+              return t;
+            });
+    var expiry =
+        timer.schedule(
             () -> {
-              while (!stopped && client.isConnected()) {
-                signal.waitForSignal();
-                try {
-                  reader.processMsgs();
-                } catch (Exception e) {
-                  callbacks.error(e);
-                  close();
-                }
+              try {
+                raw.close();
+              } catch (java.io.IOException ignored) {
               }
             },
-            "ibkr-paper-callbacks");
-    thread.setDaemon(true);
-    thread.start();
-    long deadline = System.nanoTime() + Duration.ofSeconds(10).toNanos();
-    while (System.nanoTime() < deadline
-        && (callbacks.nextId.get() < 0 || callbacks.accounts.isEmpty())) {
-      try {
-        Thread.sleep(10);
-      } catch (InterruptedException e) {
-        Thread.currentThread().interrupt();
-        close();
-        throw new IllegalStateException(e);
-      }
-    }
+            budget.toMillis(),
+            java.util.concurrent.TimeUnit.MILLISECONDS);
+    boolean ready = false;
     try {
+      raw.connect(
+          new java.net.InetSocketAddress(host, port),
+          Math.toIntExact(Math.max(1, budget.toMillis())));
+      raw.setSoTimeout(Math.toIntExact(Math.max(1, (deadline - System.nanoTime()) / 1_000_000)));
+      client.eConnect(raw, clientId);
+      if (!client.isConnected()) throw new IllegalStateException("paper_connection_failed");
+      raw.setSoTimeout(0);
+      var reader = new EReader(client, signal);
+      reader.start();
+      var thread =
+          new Thread(
+              () -> {
+                while (!stopped && client.isConnected()) {
+                  signal.waitForSignal();
+                  try {
+                    reader.processMsgs();
+                  } catch (Exception e) {
+                    callbacks.error(e);
+                    close();
+                  }
+                }
+              },
+              "ibkr-paper-callbacks");
+      thread.setDaemon(true);
+      thread.start();
+      while (System.nanoTime() < deadline
+          && (callbacks.nextId.get() < 0 || callbacks.accounts.isEmpty())) Thread.sleep(10);
+      if (System.nanoTime() >= deadline)
+        throw new IllegalStateException("paper_connection_timeout");
       assertConnected();
-    } catch (RuntimeException e) {
-      close();
-      throw e;
+      ready = true;
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new IllegalStateException("paper_connection_interrupted", e);
+    } catch (Exception e) {
+      throw new IllegalStateException("paper_connection_not_verified", e);
+    } finally {
+      expiry.cancel(false);
+      timer.shutdownNow();
+      if (!ready) {
+        try {
+          raw.close();
+        } catch (java.io.IOException ignored) {
+        }
+        close();
+      }
     }
   }
 
@@ -89,6 +144,7 @@ public final class IbkrSocket implements IbkrBroker.Wire, IbkrFacts.Wire, AutoCl
 
   @Override
   public void place(Order.Intent intent, Order.Binding binding) {
+    Order.require(!readOnly, "read_only_connection_forbids_orders");
     assertConnected();
     Order.require(
         intent.account().equals(account) && binding.clientId() == clientId,
@@ -113,6 +169,7 @@ public final class IbkrSocket implements IbkrBroker.Wire, IbkrFacts.Wire, AutoCl
 
   @Override
   public void cancel(Order.Binding binding) {
+    Order.require(!readOnly, "read_only_connection_forbids_orders");
     assertConnected();
     Order.require(binding.clientId() == clientId, "client_id_mismatch");
     client.cancelOrder(binding.orderId(), new OrderCancel());

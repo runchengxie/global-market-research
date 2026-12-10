@@ -125,7 +125,7 @@ No operational migration has been performed. The Java adapter's explicit library
 connection accepts loopback Paper ports only and requires a verified managed Paper
 account. A developer can compose `IbkrSocket`, `IbkrFacts`, `ExecutionSafety` and
 `IbkrBroker.attach` with an account ledger session. There is deliberately no CLI
-submission, background daemon activation or auto-login.
+submission, background daemon activation or auto-login. A separate read-only probe is described below.
 
 Before any operational use:
 
@@ -144,3 +144,64 @@ Before any operational use:
 If validation fails, disable Java and reconcile all orders before restarting
 Python. Do not automatically replay either system's intents or erase uncertain
 state. Live trading remains outside this migration authorization.
+
+## Runnable read-only Paper gate
+
+The separate Linux/POSIX `PaperProbeMain` now makes the connection/qualification
+stage executable without composing Java objects. It uses no PostgreSQL database,
+starting position or executable targets. It requests contract details only: no
+orders, cancellations, account mutation or market-data subscriptions. Its socket
+also rejects order and cancel calls locally. This does not activate the executor.
+
+First install the pinned SDK as above. Build from a clean reviewed revision; the
+helper skips tests for packaging, so use a revision whose Java CI already passed.
+Select a new external build directory. This helper never logs in to Gateway.
+
+```bash
+export PROBE_BUILD="$DATA_ROOT/global-market-research/tasks/paper-readiness/build"
+bash services/paper-execution-java/scripts/build-paper-probe.sh "$PROBE_BUILD"
+export PROBE_CP="$PROBE_BUILD/classes:$(cat "$PROBE_BUILD/classpath.txt")"
+```
+
+Copy [the synthetic template](../../config/paper-probe.example.json) to a private
+configuration file outside source. Replace the placeholder with the reviewed Paper
+account, choose an unused client ID and review the exact symbols. The example
+client ID and symbols are not an account authorization. The account must start
+with `DU`; only `127.0.0.1` and ports `4002`/`7497` are accepted. Set the file to
+`0600`, create a separate evidence directory with mode `0700`, and keep these
+paths in shell variables `PROBE_CONFIG` and `PROBE_EVIDENCE`.
+
+```bash
+java -cp "$PROBE_CP" org.globalmarket.paper.PaperProbeMain \
+  prepare "$PROBE_CONFIG" "$PROBE_EVIDENCE/request.json"
+```
+
+Preparation is offline. Review `request.json` and its returned SHA256. It binds its own absolute request path, the
+original configuration, the ordered runtime classpath (including dependency bytes)
+and the pinned SDK. Requests expire after one hour; changes to config or runtime
+require a new reviewed request. No connection approval is inferred from config.
+
+Only after separately approving that concrete request and logging in to Paper
+Gateway manually, with its API in read-only mode, run:
+
+```bash
+java -cp "$PROBE_CP" org.globalmarket.paper.PaperProbeMain \
+  connect "$PROBE_EVIDENCE/request.json" --approve-request-sha256 APPROVED_REQUEST_SHA256
+```
+
+The command durably claims the request before connecting, then verifies the managed
+Paper account and an unambiguous stock contract and returned exchange for each selected symbol (US SMART with a supported US primary venue, or JP TSEJ). It closes
+the connection on success or failure and writes owner-private attempt/result files
+beside the request. A request is single-use even after failure or interruption;
+inspect the evidence and create a fresh reviewed request rather than blindly retry.
+Main stdout contains stable summaries, not broker exception text or account IDs.
+The result retains only an account hash, which is a matching identifier rather than
+an anonymization guarantee. Keep all evidence private.
+
+A successful result is `paper_connection_and_contracts_verified`; `ordersEnabled`
+and `cutoverReady` remain false. Supervised order lifecycle, hard-restart recovery,
+Python/Java plan parity and single-executor cutover remain separate required gates.
+The default Spring CLI still cannot connect or submit. The tool does not start
+Gateway, answer MFA, change API settings, stop Python or alter any scheduler.
+
+The 1–60 second `timeout_seconds` budget covers TCP connection, SDK handshake and all contract queries. Unknown venues and incomplete results cannot produce a successful verification.

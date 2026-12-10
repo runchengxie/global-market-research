@@ -236,6 +236,8 @@ public final class IbkrCallbacks extends DefaultEWrapper {
     safe(
         () -> {
           var m = contract(details.contract());
+          m.put("exchange", details.contract().exchange());
+          m.put("primaryExchange", details.contract().primaryExch());
           m.put("minTick", details.minTick());
           m.put("liquidHours", details.liquidHours());
           m.put("timeZone", details.timeZoneId());

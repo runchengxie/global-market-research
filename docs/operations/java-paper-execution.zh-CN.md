@@ -59,7 +59,7 @@ java -jar "$DATA_ROOT/global-market-research/tasks/java-validation/core/paper-ex
 
 ## 人工切换与回滚门槛
 
-目前未执行运行切换。Java 适配器的显式库连接仅接受回环地址下的 Paper 端口，并要求确认 managed Paper 账户。开发者可以将 `IbkrSocket`、`IbkrFacts`、`ExecutionSafety` 和 `IbkrBroker.attach` 与账户账本会话组合。CLI 不提供下单、后台驻留激活或自动登录。
+目前未执行运行切换。Java 适配器的显式库连接仅接受回环地址下的 Paper 端口，并要求确认 managed Paper 账户。开发者可以将 `IbkrSocket`、`IbkrFacts`、`ExecutionSafety` 和 `IbkrBroker.attach` 与账户账本会话组合。默认 CLI 不提供下单、后台驻留激活或自动登录；独立只读验证入口见下文。
 
 运行前必须逐项完成以下检查。
 
@@ -70,3 +70,37 @@ java -jar "$DATA_ROOT/global-market-research/tasks/java-validation/core/paper-ex
 5. 同一账户只分配一个执行器。Java 数据库锁与 Python 文件锁不能保证跨语言互斥。变更执行归属前，保留重启和对账证据。
 
 验证失败时先禁用 Java，核对全部订单后再启动 Python。不能自动重放任一系统的意图，也不能删除不确定状态。本次迁移授权不包含实盘交易。
+
+## 可直接运行的只读 Paper 验证
+
+独立的 Linux/POSIX 入口 `PaperProbeMain` 可以执行连接与合约确认，不必再手工组合 Java 对象。它不使用 PostgreSQL、起始持仓或可执行目标，只请求合约详情，不提交或撤销订单，不修改账户，不订阅行情。所用 socket 也会在本地拒绝下单和撤单调用。这一步不会激活执行器。
+
+先按前文安装固定版本 SDK，再从干净且已通过 Java CI 的源码版本构建。构建助手只打包、不运行测试，因此不能用它代替 CI。选择新的外部构建目录，助手不会登录 Gateway。
+
+```bash
+export PROBE_BUILD="$DATA_ROOT/global-market-research/tasks/paper-readiness/build"
+bash services/paper-execution-java/scripts/build-paper-probe.sh "$PROBE_BUILD"
+export PROBE_CP="$PROBE_BUILD/classes:$(cat "$PROBE_BUILD/classpath.txt")"
+```
+
+把[合成配置模板](../../config/paper-probe.example.json)复制到源码之外的私人配置文件，填写已审查的 Paper 账户，选择未被占用的 client ID，并核对具体代码。示例 client ID 和代码不构成账户授权。账户必须以 `DU` 开头，仅接受 `127.0.0.1` 以及 `4002`/`7497` 端口。配置文件权限设为 `0600`，另建权限为 `0700` 的证据目录，用 `PROBE_CONFIG` 和 `PROBE_EVIDENCE` 指定这两个位置。
+
+```bash
+java -cp "$PROBE_CP" org.globalmarket.paper.PaperProbeMain \
+  prepare "$PROBE_CONFIG" "$PROBE_EVIDENCE/request.json"
+```
+
+准备命令离线运行。审查 `request.json` 及返回的 SHA256，请求绑定当前请求文件的绝对路径、原始配置、按顺序排列的完整运行 classpath（包括依赖文件内容）及固定 SDK。请求一小时后过期，配置或运行代码改变时需要重新准备和审查。配置文件本身不授权连接。
+
+单独批准该具体请求，并手动登录 Paper Gateway、将 API 设为只读后，才执行以下命令。
+
+```bash
+java -cp "$PROBE_CP" org.globalmarket.paper.PaperProbeMain \
+  connect "$PROBE_EVIDENCE/request.json" --approve-request-sha256 APPROVED_REQUEST_SHA256
+```
+
+命令先持久化请求使用声明，再连接并确认 managed Paper 账户及每个代码的唯一股票合约及返回交易所（US 使用 SMART 和已支持的美国主上市交易所，JP 使用 TSEJ）。成功或失败都会关闭连接，并在请求旁保存私人 attempt/result 文件。失败或中断后的请求也不能重复使用，应先核对证据，再生成新的审核请求，不能盲目重试。标准输出只显示稳定摘要，不显示券商异常原文或账户 ID。结果只保留账户哈希，供匹配使用，不保证匿名，全部证据仍须保密。
+
+成功状态为 `paper_connection_and_contracts_verified`，但 `ordersEnabled` 和 `cutoverReady` 仍为 false。人工监督的订单生命周期、强制重启恢复、Python/Java 计划对照和单执行者切换仍需分别验收。默认 Spring CLI 依然不能连接或下单。新工具不启动 Gateway、不处理 MFA、不修改 API 设置、不停止 Python，也不修改调度。
+
+`timeout_seconds` 的 1–60 秒预算覆盖 TCP 连接、SDK 握手和全部合约查询。未知交易所或不完整结果会停止验证，不作为成功回执。
