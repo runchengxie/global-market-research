@@ -205,3 +205,17 @@ The default Spring CLI still cannot connect or submit. The tool does not start
 Gateway, answer MFA, change API settings, stop Python or alter any scheduler.
 
 The 1–60 second `timeout_seconds` budget covers TCP connection, SDK handshake and all contract queries. Unknown venues and incomplete results cannot produce a successful verification.
+
+## Observed Paper milestone (2026-12-10)
+
+The authorized existing IBC launcher logged into Paper, and the official Java API
+connected and matched the selected Paper account. The SPY contract-qualification
+gate remained blocked by IBKR code `2157` (security-definition data service
+connection broken). No order, cancellation, fill, trading restart or executor
+cutover was accepted. Private receipts preserve both failed requests; neither was
+reused. Failure receipts now retain whitelisted codes and non-secret boundary
+diagnostics instead of discarding the reason.
+
+See [IBKR's error-code documentation](https://www.interactivebrokers.com/docs/tws-api/doc/error/codes)
+(checked 2026-12-10). Service recovery needs a new reviewed request. Login and
+account matching do not establish that contract/data services or execution are ready.

@@ -18,14 +18,14 @@ public final class ReadOnlyPaperProbe implements ProbeWorkflow.Connection {
   private final Wire wire;
   private boolean attempted;
   private String stage = "not_started", callbackKind, exchange, primary;
-  private Integer expectedRequest, observedRequest;
+  private Integer expectedRequest, observedRequest, observedBrokerError;
 
   @Override
   public ProbeWorkflow.Diagnostic diagnostic() {
     return new ProbeWorkflow.Diagnostic(
         stage,
         callbackKind,
-        callbacks.lastErrorCode,
+        observedBrokerError != null ? observedBrokerError : callbacks.lastErrorCode,
         expectedRequest,
         observedRequest,
         safeVenue(exchange),
@@ -87,6 +87,10 @@ public final class ReadOnlyPaperProbe implements ProbeWorkflow.Connection {
           if (n == null) continue;
           callbackKind = n.kind();
           observedRequest = n.requestId();
+          if (n.kind().equals("error"))
+            observedBrokerError = ((Number) n.data().get("code")).intValue();
+          if (n.kind().equals("error") && Integer.valueOf(2157).equals(observedBrokerError))
+            throw new IllegalStateException("security_definition_service_unavailable");
           if (Set.of("error", "order", "status", "execution").contains(n.kind()))
             throw new IllegalStateException("unexpected_broker_activity");
           if (n.requestId() != id) throw new IllegalStateException("unexpected_probe_request_id");

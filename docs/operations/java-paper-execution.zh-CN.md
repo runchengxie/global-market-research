@@ -104,3 +104,9 @@ java -cp "$PROBE_CP" org.globalmarket.paper.PaperProbeMain \
 成功状态为 `paper_connection_and_contracts_verified`，但 `ordersEnabled` 和 `cutoverReady` 仍为 false。人工监督的订单生命周期、强制重启恢复、Python/Java 计划对照和单执行者切换仍需分别验收。默认 Spring CLI 依然不能连接或下单。新工具不启动 Gateway、不处理 MFA、不修改 API 设置、不停止 Python，也不修改调度。
 
 `timeout_seconds` 的 1–60 秒预算覆盖 TCP 连接、SDK 握手和全部合约查询。未知交易所或不完整结果会停止验证，不作为成功回执。
+
+## 已观察的 Paper 进度（2026-12-10）
+
+经授权，已有 IBC 启动器完成 Paper 登录，官方 Java API 已连接并匹配所选 Paper 账户。SPY 合约确认仍被 IBKR `2157` 阻塞，即合约定义数据服务连接断开。没有完成订单、撤单、成交、交易进程重启或执行者切换验收。私人回执保留两次失败请求，没有重复使用。失败回执现保留白名单错误码和不含敏感信息的边界诊断，不再丢弃具体原因。
+
+参见[IBKR 官方错误码说明](https://www.interactivebrokers.com/docs/tws-api/doc/error/codes)（核对于 2026-12-10）。服务恢复后需要新的审核请求，登录和账户匹配不能证明合约、行情服务或执行已就绪。

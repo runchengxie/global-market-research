@@ -98,6 +98,23 @@ class ReadOnlyPaperProbeTest {
     }
   }
 
+  @Test
+  void securityDefinitionFarmOutageHasAnActionableNonSecretFailureCode() {
+    var callbacks = new IbkrCallbacks();
+    var wire =
+        new Fixture(callbacks) {
+          @Override
+          public void requestContract(int id, String symbol) {
+            cb.error(-1, 0, 2157, "private service description", "");
+          }
+        };
+    try (var probe = new ReadOnlyPaperProbe(callbacks, wire)) {
+      var error = assertThrows(IllegalStateException.class, () -> probe.qualify(config()));
+      assertEquals("security_definition_service_unavailable", error.getCause().getMessage());
+      assertEquals(2157, probe.diagnostic().brokerErrorCode());
+    }
+  }
+
   static class Fixture implements ReadOnlyPaperProbe.Wire {
     final IbkrCallbacks cb;
     boolean closed;

@@ -220,6 +220,7 @@ public final class ProbeWorkflow {
   private static String safeFailureCode(Throwable error) {
     var known =
         Set.of(
+            "security_definition_service_unavailable",
             "managed_paper_account_not_verified",
             "incomplete_or_ambiguous_qualification",
             "qualified_contract_mismatch",
