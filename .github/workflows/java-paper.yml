@@ -27,6 +27,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          cache: maven
+          cache-dependency-path: services/paper-execution-java/pom.xml
       - name: Verify core without IBKR SDK
         run: mvn -B -f services/paper-execution-java/pom.xml -Dpaper.build.directory="$RUNNER_TEMP/paper-core" verify
       - name: Check default remains disconnected
@@ -37,3 +39,11 @@ jobs:
         run: bash services/paper-execution-java/scripts/prepare-ibkr-sdk.sh
       - name: Compile official SDK adapter and run callbacks and recovery tests
         run: mvn -B -f services/paper-execution-java/pom.xml -Pibkr -Dpaper.build.directory="$RUNNER_TEMP/paper-ibkr" verify
+      - name: Build runnable read-only probe and prepare a synthetic request
+        shell: bash
+        run: |
+          bash services/paper-execution-java/scripts/build-paper-probe.sh "$RUNNER_TEMP/paper-probe"
+          mkdir -m 700 "$RUNNER_TEMP/probe-evidence"
+          sed 's/DU_REPLACE_WITH_REVIEWED_ACCOUNT/DU_SYNTHETIC/' config/paper-probe.example.json > "$RUNNER_TEMP/probe-evidence/config.json"
+          chmod 600 "$RUNNER_TEMP/probe-evidence/config.json"
+          java -cp "$RUNNER_TEMP/paper-probe/classes:$(cat "$RUNNER_TEMP/paper-probe/classpath.txt")" org.globalmarket.paper.PaperProbeMain prepare "$RUNNER_TEMP/probe-evidence/config.json" "$RUNNER_TEMP/probe-evidence/request.json"
