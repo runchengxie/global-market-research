@@ -106,12 +106,42 @@ class ReadOnlyPaperProbeTest {
           @Override
           public void requestContract(int id, String symbol) {
             cb.error(-1, 0, 2157, "private service description", "");
+            cb.error(-1, 0, 200, "later private error", "");
           }
         };
     try (var probe = new ReadOnlyPaperProbe(callbacks, wire)) {
       var error = assertThrows(IllegalStateException.class, () -> probe.qualify(config()));
       assertEquals("security_definition_service_unavailable", error.getCause().getMessage());
       assertEquals(2157, probe.diagnostic().brokerErrorCode());
+    }
+  }
+
+  @Test
+  void secondContractTimeoutDoesNotRetainFirstContractDiagnostics() {
+    var callbacks = new IbkrCallbacks();
+    var wire =
+        new Fixture(callbacks) {
+          @Override
+          public void requestContract(int id, String symbol) {
+            if (id == 30001) super.requestContract(id, symbol);
+          }
+        };
+    var c = config();
+    var multiple =
+        new ProbeWorkflow.Config(
+            c.schemaVersion(),
+            c.account(),
+            c.host(),
+            c.port(),
+            c.clientId(),
+            List.of("AAPL.US", "MSFT.US"),
+            1);
+    try (var probe = new ReadOnlyPaperProbe(callbacks, wire)) {
+      assertThrows(IllegalStateException.class, () -> probe.qualify(multiple));
+      assertNull(probe.diagnostic().callbackKind());
+      assertNull(probe.diagnostic().observedRequestId());
+      assertNull(probe.diagnostic().exchange());
+      assertNull(probe.diagnostic().primaryExchange());
     }
   }
 

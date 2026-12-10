@@ -77,6 +77,11 @@ public final class ReadOnlyPaperProbe implements ProbeWorkflow.Connection {
       int request = 30000;
       for (String symbol : config.symbols()) {
         stage = "qualification";
+        callbackKind = null;
+        observedRequest = null;
+        observedBrokerError = null;
+        exchange = null;
+        primary = null;
         int id = ++request;
         expectedRequest = id;
         wire.requestContract(id, symbol);
