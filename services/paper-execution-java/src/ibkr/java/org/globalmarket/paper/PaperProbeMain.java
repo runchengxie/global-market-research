@@ -38,7 +38,14 @@ public final class PaperProbeMain {
         System.out.println(
             Json.write(
                 Map.of(
-                    "status", result.status(), "orders_enabled", false, "cutover_ready", false)));
+                    "status",
+                    result.status(),
+                    "orders_enabled",
+                    false,
+                    "cutover_ready",
+                    false,
+                    "failure_code",
+                    String.valueOf(result.failureCode()))));
         return result.failureCode() == null ? 0 : 3;
       }
       System.out.println(

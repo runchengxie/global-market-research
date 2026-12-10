@@ -27,6 +27,7 @@ public final class IbkrCallbacks extends DefaultEWrapper {
   private volatile RuntimeException failure;
   final AtomicInteger nextId = new AtomicInteger(-1);
   volatile Set<String> accounts = Set.of();
+  volatile Integer lastErrorCode;
 
   private void emit(String kind, int requestId, Map<String, Object> data) {
     if (!queue.offer(new Notice(kind, requestId, data)))
@@ -80,6 +81,7 @@ public final class IbkrCallbacks extends DefaultEWrapper {
   public void error(int id, long time, int code, String message, String advanced) {
     // Informational farm readiness codes do not establish order outcomes.
     if (Set.of(2104, 2106, 2107, 2108, 2158).contains(code)) return;
+    lastErrorCode = code;
     emit(
         "error",
         id,

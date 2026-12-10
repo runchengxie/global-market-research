@@ -17,6 +17,24 @@ public final class ReadOnlyPaperProbe implements ProbeWorkflow.Connection {
   private final IbkrCallbacks callbacks;
   private final Wire wire;
   private boolean attempted;
+  private String stage = "not_started", callbackKind, exchange, primary;
+  private Integer expectedRequest, observedRequest;
+
+  @Override
+  public ProbeWorkflow.Diagnostic diagnostic() {
+    return new ProbeWorkflow.Diagnostic(
+        stage,
+        callbackKind,
+        callbacks.lastErrorCode,
+        expectedRequest,
+        observedRequest,
+        safeVenue(exchange),
+        safeVenue(primary));
+  }
+
+  private static String safeVenue(String v) {
+    return v != null && v.matches("[A-Z][A-Z0-9.]{0,15}") && !v.startsWith("DU") ? v : null;
+  }
 
   public ReadOnlyPaperProbe() {
     callbacks = new IbkrCallbacks();
@@ -51,18 +69,24 @@ public final class ReadOnlyPaperProbe implements ProbeWorkflow.Connection {
     attempted = true;
     long deadline = System.nanoTime() + config.timeoutSeconds() * 1_000_000_000L;
     try {
+      stage = "connection";
       wire.connect(config);
+      stage = "account_identity";
       assertAccount(config);
       var result = new ArrayList<ProbeWorkflow.Qualified>();
       int request = 30000;
       for (String symbol : config.symbols()) {
+        stage = "qualification";
         int id = ++request;
+        expectedRequest = id;
         wire.requestContract(id, symbol);
         var contracts = new ArrayList<Map<String, Object>>();
         boolean ended = false;
         while (System.nanoTime() < deadline) {
           var n = callbacks.next(Math.max(1, (deadline - System.nanoTime()) / 1_000_000));
           if (n == null) continue;
+          callbackKind = n.kind();
+          observedRequest = n.requestId();
           if (Set.of("error", "order", "status", "execution").contains(n.kind()))
             throw new IllegalStateException("unexpected_broker_activity");
           if (n.requestId() != id) throw new IllegalStateException("unexpected_probe_request_id");
@@ -74,6 +98,7 @@ public final class ReadOnlyPaperProbe implements ProbeWorkflow.Connection {
         }
         if (!ended || contracts.size() != 1)
           throw new IllegalStateException("incomplete_or_ambiguous_qualification");
+        stage = "contract_identity";
         var c = contracts.getFirst();
         String currency = symbol.endsWith(".US") ? "USD" : "JPY";
         int conId = ((Number) c.get("conId")).intValue();
@@ -83,8 +108,8 @@ public final class ReadOnlyPaperProbe implements ProbeWorkflow.Connection {
             || !"STK".equals(c.get("secType"))
             || !symbol.substring(0, symbol.lastIndexOf('.')).equals(c.get("symbol"))
             || tick.signum() <= 0) throw new IllegalStateException("qualified_contract_mismatch");
-        String exchange = String.valueOf(c.get("exchange")),
-            primary = String.valueOf(c.get("primaryExchange"));
+        exchange = String.valueOf(c.get("exchange"));
+        primary = String.valueOf(c.get("primaryExchange"));
         boolean venue =
             symbol.endsWith(".T")
                 ? exchange.equals("TSEJ") && primary.equals("TSEJ")
@@ -102,6 +127,7 @@ public final class ReadOnlyPaperProbe implements ProbeWorkflow.Connection {
                 tick.stripTrailingZeros().toPlainString()));
       }
       assertAccount(config);
+      stage = "complete";
       return List.copyOf(result);
     } catch (RuntimeException e) {
       throw new IllegalStateException("paper_probe_not_verified", e);

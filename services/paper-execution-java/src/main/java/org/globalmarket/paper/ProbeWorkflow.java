@@ -73,13 +73,27 @@ public final class ProbeWorkflow {
       String completedAt,
       String status,
       String failureCode,
+      Diagnostic diagnostic,
       List<Qualified> contracts,
       boolean ordersEnabled,
       boolean cutoverReady,
       List<String> remainingGates) {}
 
+  public record Diagnostic(
+      String stage,
+      String callbackKind,
+      Integer brokerErrorCode,
+      Integer expectedRequestId,
+      Integer observedRequestId,
+      String exchange,
+      String primaryExchange) {}
+
   public interface Connection extends AutoCloseable {
     List<Qualified> qualify(Config config) throws Exception;
+
+    default Diagnostic diagnostic() {
+      return null;
+    }
 
     @Override
     void close();
@@ -153,9 +167,14 @@ public final class ProbeWorkflow {
             "started_at",
             started));
     List<Qualified> contracts = List.of();
+    Diagnostic diagnostic = null;
     String status = "not_verified", failure = "broker_probe_failed";
     try (var connection = connector.get()) {
-      contracts = List.copyOf(connection.qualify(config));
+      try {
+        contracts = List.copyOf(connection.qualify(config));
+      } finally {
+        diagnostic = connection.diagnostic();
+      }
       Order.require(contracts.size() == config.symbols().size(), "incomplete_qualification");
       var seen = new HashSet<String>();
       for (var c : contracts)
@@ -169,6 +188,7 @@ public final class ProbeWorkflow {
 
     } catch (Exception e) {
       contracts = List.of();
+      failure = safeFailureCode(e);
     }
     if (!contracts.isEmpty()) {
       status = "paper_connection_and_contracts_verified";
@@ -184,6 +204,7 @@ public final class ProbeWorkflow {
             Instant.now().toString(),
             status,
             failure,
+            diagnostic,
             contracts,
             false,
             false,
@@ -194,6 +215,29 @@ public final class ProbeWorkflow {
                 "single_executor_cutover"));
     ProbeFiles.writeNew(report, result);
     return result;
+  }
+
+  private static String safeFailureCode(Throwable error) {
+    var known =
+        Set.of(
+            "managed_paper_account_not_verified",
+            "incomplete_or_ambiguous_qualification",
+            "qualified_contract_mismatch",
+            "qualified_exchange_mismatch",
+            "unexpected_broker_activity",
+            "unexpected_probe_request_id",
+            "unexpected_probe_callback",
+            "paper_connection_not_verified",
+            "paper_connection_timeout",
+            "paper_connection_failed",
+            "paper_connection_interrupted",
+            "broker_connection_closed",
+            "invalid_broker_callback",
+            "callback_queue_overflow");
+    String code = "broker_probe_failed";
+    for (int i = 0; i < 8 && error != null; i++, error = error.getCause())
+      if (known.contains(String.valueOf(error.getMessage()))) code = error.getMessage();
+    return code;
   }
 
   static void digest(String value) {

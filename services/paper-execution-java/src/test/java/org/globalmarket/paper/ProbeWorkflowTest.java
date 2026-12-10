@@ -140,4 +140,25 @@ class ProbeWorkflowTest {
                 }));
     assertFalse(Files.exists(Path.of(copy + ".attempt.json")));
   }
+
+  @Test
+  void preservesOnlyKnownStableFailureCodesAndSafeBoundaryDiagnostics() throws Exception {
+    String hash = ProbeWorkflow.prepare(config, request, runtime);
+    var result =
+        ProbeWorkflow.connect(
+            request,
+            hash,
+            runtime,
+            () ->
+                new ProbeWorkflow.Connection() {
+                  public List<ProbeWorkflow.Qualified> qualify(ProbeWorkflow.Config c) {
+                    throw new IllegalStateException(
+                        "paper_probe_not_verified",
+                        new IllegalStateException("qualified_exchange_mismatch"));
+                  }
+
+                  public void close() {}
+                });
+    assertEquals("qualified_exchange_mismatch", result.failureCode());
+  }
 }
