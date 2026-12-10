@@ -90,6 +90,11 @@ public final class PaperProbeMain {
       Order.require(!entry.isBlank(), "explicit_classpath_required");
       roots.add(Path.of(entry));
     }
+    Path own =
+        Path.of(PaperProbeMain.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+    Order.require(
+        roots.contains(own) && roots.contains(sdk),
+        "application_and_sdk_must_be_on_explicit_classpath");
     return RuntimeFingerprint.of(roots);
   }
 }
