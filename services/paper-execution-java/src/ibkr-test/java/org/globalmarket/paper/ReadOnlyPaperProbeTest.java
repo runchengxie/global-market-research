@@ -105,7 +105,7 @@ class ReadOnlyPaperProbeTest {
         new Fixture(callbacks) {
           @Override
           public void requestContract(int id, String symbol) {
-            cb.error(-1, 0, 2157, "private service description", "");
+            cb.error(id, 0, 2157, "private service description", "");
             cb.error(-1, 0, 200, "later private error", "");
           }
         };
@@ -143,6 +143,106 @@ class ReadOnlyPaperProbeTest {
       assertNull(probe.diagnostic().exchange());
       assertNull(probe.diagnostic().primaryExchange());
     }
+  }
+
+  @Test
+  void globalFarmWarningDoesNotEraseACompletedMatchingContractQuery() {
+    var cb = new IbkrCallbacks();
+    var wire =
+        new Fixture(cb) {
+          @Override
+          public void requestContract(int id, String symbol) {
+            cb.error(-1, 0, 2157, "Sec-def data farm connection is broken:secdefhk", "private");
+            super.requestContract(id, symbol);
+          }
+        };
+    try (var probe = new ReadOnlyPaperProbe(cb, wire)) {
+      assertEquals(1, probe.qualify(config()).size());
+      assertEquals("complete", probe.diagnostic().stage());
+      assertNull(probe.diagnostic().brokerErrorCode());
+      assertEquals(1, probe.diagnostic().serviceWarnings().size());
+      assertEquals("secdefhk", probe.diagnostic().serviceWarnings().getFirst().farm());
+    }
+  }
+
+  @Test
+  void farmWarningAloneNeverProvesQualification() {
+    var cb = new IbkrCallbacks();
+    var wire =
+        new Fixture(cb) {
+          @Override
+          public void requestContract(int id, String symbol) {
+            cb.error(-1, 0, 2157, "private:DU_PRIVATE", "private");
+          }
+        };
+    try (var probe = new ReadOnlyPaperProbe(cb, wire)) {
+      assertThrows(IllegalStateException.class, () -> probe.qualify(config()));
+      assertEquals(1, probe.diagnostic().serviceWarnings().size());
+      assertNull(probe.diagnostic().serviceWarnings().getFirst().farm());
+    }
+  }
+
+  @Test
+  void requestErrorAfterGlobalWarningRemainsFatal() {
+    var cb = new IbkrCallbacks();
+    var wire =
+        new Fixture(cb) {
+          @Override
+          public void requestContract(int id, String symbol) {
+            cb.error(-1, 0, 2157, "service:secdefhk", "");
+            cb.error(id, 0, 200, "private error", "");
+            super.requestContract(id, symbol);
+          }
+        };
+    try (var probe = new ReadOnlyPaperProbe(cb, wire)) {
+      assertThrows(IllegalStateException.class, () -> probe.qualify(config()));
+      assertEquals(200, probe.diagnostic().brokerErrorCode());
+    }
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(strings = {"wrong-id", "status", "missing-end"})
+  void globalWarningNeverRelaxesQueryOrUnexpectedActivityGates(String fault) {
+    var cb = new IbkrCallbacks();
+    var wire =
+        new Fixture(cb) {
+          @Override
+          public void requestContract(int id, String symbol) {
+            cb.error(-1, 0, 2157, "service:secdefhk", "");
+            if (fault.equals("status"))
+              cb.orderStatus(
+                  7, "Submitted", Decimal.get(0), Decimal.get(1), 0, 55, 0, 0, 71, "", 0);
+            if (fault.equals("missing-end")) failure = "missing-end";
+            super.requestContract(fault.equals("wrong-id") ? id + 1 : id, symbol);
+          }
+        };
+    try (var probe = new ReadOnlyPaperProbe(cb, wire)) {
+      assertThrows(IllegalStateException.class, () -> probe.qualify(config()));
+      assertEquals(1, probe.diagnostic().serviceWarnings().size());
+    }
+  }
+
+  @Test
+  void warningDiagnosticsAreBoundedAndContainNoRawBrokerText() {
+    var cb = new IbkrCallbacks();
+    var wire =
+        new Fixture(cb) {
+          @Override
+          public void requestContract(int id, String symbol) {
+            for (int n = 0; n < 65; n++) cb.error(-1, 0, 2157, "private:secdef" + n, "DU_PRIVATE");
+            super.requestContract(id, symbol);
+          }
+        };
+    try (var probe = new ReadOnlyPaperProbe(cb, wire)) {
+      assertThrows(IllegalStateException.class, () -> probe.qualify(config()));
+      assertEquals(64, probe.diagnostic().serviceWarnings().size());
+      assertFalse(Json.write(probe.diagnostic()).contains("DU_PRIVATE"));
+      assertFalse(Json.write(probe.diagnostic()).contains("private"));
+    }
+    assertTrue(
+        new ProbeWorkflow.Diagnostic("stage", null, null, null, null, null, null)
+            .serviceWarnings()
+            .isEmpty());
   }
 
   static class Fixture implements ReadOnlyPaperProbe.Wire {

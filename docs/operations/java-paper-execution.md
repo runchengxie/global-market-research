@@ -342,3 +342,9 @@ confirmed FX settlement, refreshed stock sizing, durable stage progression and
 restart reconciliation still need separate implementation and supervised Paper
 acceptance. The old generic adapter still uses DAY and cannot send these leg
 descriptions. No FX/order submission, daemon or cutover command was introduced.
+
+
+## Investigation update (2026-12-11)
+
+The global `2157/secdefhk` warning did not prevent SPY or USD/SGD contract lookup.
+The old probe stopped before reading those results. See [Latest investigation](java-execution-exploration.md). Orders and cutover remain disabled.

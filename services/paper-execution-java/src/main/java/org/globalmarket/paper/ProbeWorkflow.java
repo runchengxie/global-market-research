@@ -79,6 +79,8 @@ public final class ProbeWorkflow {
       boolean cutoverReady,
       List<String> remainingGates) {}
 
+  public record ServiceWarning(int brokerErrorCode, String farm) {}
+
   public record Diagnostic(
       String stage,
       String callbackKind,
@@ -86,7 +88,31 @@ public final class ProbeWorkflow {
       Integer expectedRequestId,
       Integer observedRequestId,
       String exchange,
-      String primaryExchange) {}
+      String primaryExchange,
+      List<ServiceWarning> serviceWarnings) {
+    public Diagnostic {
+      serviceWarnings = serviceWarnings == null ? List.of() : List.copyOf(serviceWarnings);
+    }
+
+    public Diagnostic(
+        String stage,
+        String callbackKind,
+        Integer brokerErrorCode,
+        Integer expectedRequestId,
+        Integer observedRequestId,
+        String exchange,
+        String primaryExchange) {
+      this(
+          stage,
+          callbackKind,
+          brokerErrorCode,
+          expectedRequestId,
+          observedRequestId,
+          exchange,
+          primaryExchange,
+          List.of());
+    }
+  }
 
   public interface Connection extends AutoCloseable {
     List<Qualified> qualify(Config config) throws Exception;

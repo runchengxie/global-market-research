@@ -161,4 +161,10 @@ class ProbeWorkflowTest {
                 });
     assertEquals("qualified_exchange_mismatch", result.failureCode());
   }
+
+  @Test
+  void olderDiagnosticReceiptsHaveNoServiceWarnings() {
+    var diagnostic = Json.read("{\"stage\":\"legacy\"}", ProbeWorkflow.Diagnostic.class);
+    assertTrue(diagnostic.serviceWarnings().isEmpty());
+  }
 }

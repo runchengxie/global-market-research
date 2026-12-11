@@ -19,17 +19,23 @@ public final class ReadOnlyPaperProbe implements ProbeWorkflow.Connection {
   private boolean attempted;
   private String stage = "not_started", callbackKind, exchange, primary;
   private Integer expectedRequest, observedRequest, observedBrokerError;
+  private final Set<ProbeWorkflow.ServiceWarning> serviceWarnings = new LinkedHashSet<>();
 
   @Override
   public ProbeWorkflow.Diagnostic diagnostic() {
     return new ProbeWorkflow.Diagnostic(
         stage,
         callbackKind,
-        observedBrokerError != null ? observedBrokerError : callbacks.lastErrorCode,
+        observedBrokerError != null
+            ? observedBrokerError
+            : Set.of("connection", "account_identity").contains(stage)
+                ? callbacks.lastErrorCode
+                : null,
         expectedRequest,
         observedRequest,
         safeVenue(exchange),
-        safeVenue(primary));
+        safeVenue(primary),
+        List.copyOf(serviceWarnings));
   }
 
   private static String safeVenue(String v) {
@@ -90,6 +96,21 @@ public final class ReadOnlyPaperProbe implements ProbeWorkflow.Connection {
         while (System.nanoTime() < deadline) {
           var n = callbacks.next(Math.max(1, (deadline - System.nanoTime()) / 1_000_000));
           if (n == null) continue;
+          if (n.kind().equals("error")
+              && n.requestId() == -1
+              && Integer.valueOf(2157).equals(n.data().get("code"))) {
+            String message = String.valueOf(n.data().get("message"));
+            String farm =
+                message.substring(message.lastIndexOf(':') + 1).trim().toLowerCase(Locale.ROOT);
+            if (!farm.matches("secdef[a-z0-9_-]{0,24}")) farm = null;
+            var warning = new ProbeWorkflow.ServiceWarning(2157, farm);
+            if (!serviceWarnings.contains(warning) && serviceWarnings.size() >= 64)
+              throw new IllegalStateException("excessive_service_warnings");
+            serviceWarnings.add(warning);
+            // A global farm notice is not the result of this particular query.
+            // Still require its matching contract and end marker within the same deadline.
+            continue;
+          }
           callbackKind = n.kind();
           observedRequest = n.requestId();
           if (n.kind().equals("error"))
