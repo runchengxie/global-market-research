@@ -9,6 +9,10 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 
 class IbkrTest extends DatabaseTest {
+  // Positive cases persist multiple JDBC records and assert semantics, not 100 ms latency.
+  // The incomplete-query case below retains its separate short timeout.
+  private static final Duration CALLBACK_BUDGET = Duration.ofSeconds(5);
+
   @Test
   void officialOrderAndExecutionCallbacksPreserveIdentityAndDeduplicateFills() throws Exception {
     try (var s = ledger.account("DU_TEST")) {
@@ -17,7 +21,7 @@ class IbkrTest extends DatabaseTest {
       s.admit(intent, binding);
       var callbacks = new IbkrCallbacks();
       var wire = new FixtureWire(callbacks, intent, binding);
-      var broker = new IbkrBroker(s, callbacks, wire, () -> {}, i -> {}, Duration.ofMillis(100));
+      var broker = new IbkrBroker(s, callbacks, wire, () -> {}, i -> {}, CALLBACK_BUDGET);
       var snapshot = broker.snapshot("DU_TEST");
       assertTrue(snapshot.complete());
       var remote = snapshot.orders().get("intent-1");
@@ -58,7 +62,7 @@ class IbkrTest extends DatabaseTest {
       s.admit(OrderTest.intent(), new Order.Binding(7, 11, 0, "intent-1"));
       var cb = new IbkrCallbacks();
       var wire = new FixtureWire(cb, OrderTest.intent(), new Order.Binding(7, 11, 0, "intent-1"));
-      var b = new IbkrBroker(s, cb, wire, () -> {}, i -> {}, Duration.ofMillis(100));
+      var b = new IbkrBroker(s, cb, wire, () -> {}, i -> {}, CALLBACK_BUDGET);
       b.snapshot("DU_TEST");
       s.apply(
           "intent-1",
@@ -91,7 +95,7 @@ class IbkrTest extends DatabaseTest {
               new FixtureWire(after, OrderTest.intent(), new Order.Binding(7, 11, 0, "intent-1")),
               () -> {},
               i -> {},
-              Duration.ofMillis(100));
+              CALLBACK_BUDGET);
       var recovered = restarted.snapshot("DU_TEST");
       assertEquals(new BigDecimal("3"), recovered.orders().get("intent-1").filled());
       assertEquals(s.find("intent-1"), s.rebuild("intent-1"));
@@ -122,7 +126,7 @@ class IbkrTest extends DatabaseTest {
                   b.orderId(), "Submitted", Decimal.get(0), Decimal.get(10), 0, 55, 0, 0, 7, "", 0);
             }
           };
-      var broker = new IbkrBroker(s, cb, wire, () -> {}, i -> {}, Duration.ofMillis(100));
+      var broker = new IbkrBroker(s, cb, wire, () -> {}, i -> {}, CALLBACK_BUDGET);
       var binding = broker.reserve(OrderTest.intent());
       s.admit(OrderTest.intent(), binding);
       var event = broker.submit(OrderTest.intent(), binding);
