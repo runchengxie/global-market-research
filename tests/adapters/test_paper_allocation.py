@@ -299,3 +299,32 @@ def test_snapshot_requires_new_account_download_not_existing_cache():
     # Simulate a broker download that differs from any prior cached balance.
     ib.download_nav = "8000"
     assert port.snapshot().values.nav_sgd == D("8000")
+
+
+@pytest.mark.parametrize(
+    "status, expected",
+    [
+        ("Cancelled", "cancelled"),
+        ("ApiCancelled", "cancelled"),
+        ("Inactive", "rejected"),
+        ("Submitted", "partial"),
+        ("PendingCancel", "partial"),
+        ("Unrecognized", "partial"),
+    ],
+)
+def test_partial_execution_preserves_terminal_broker_evidence(status, expected):
+    ib = IB()
+    port = broker(ib)
+    port.execute(command(), lambda event: None)
+    ib.trade.orderStatus.status = status
+    ib.trade.orderStatus.filled = 1
+    ib.trade.orderStatus.remaining = 1
+    ib.trade.fills[0].execution.shares = 1
+    ib.reqCompletedOrders = lambda apiOnly: [ib.trade]
+    ib.reqExecutions = lambda: ib.trade.fills
+
+    out = port.reconcile([command()], {})["demo:stock"]
+
+    assert out.status == expected
+    assert (out.filled, out.remaining) == (D("1"), D("1"))
+    assert out.executions == (("exec-7", D("1"), D("100.2")),)

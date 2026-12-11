@@ -243,3 +243,122 @@ with state.account_lock():
     )
     with run(tmp_path).state.account_lock():
         pass
+
+
+@pytest.mark.parametrize(
+    "terminal_status, corruption, expected, historical",
+    [
+        ("Cancelled", None, "reconciled", False),
+        ("ApiCancelled", None, "reconciled", False),
+        ("Inactive", None, "reconciled", False),
+        ("Submitted", None, "partial", False),
+        ("PendingCancel", None, "partial", False),
+        ("Unrecognized", None, "partial", False),
+        ("Cancelled", "fills", "execution_quantity_unconfirmed", False),
+        ("Cancelled", "quantity", "invalid_broker_outcome", False),
+        ("Cancelled", "identity", "fill_identity_mismatch", False),
+        ("Cancelled", "position", "reconciliation_unconfirmed", False),
+        ("Cancelled", None, "reconciled", True),
+    ],
+)
+def test_real_adapter_partial_recovery_requires_terminal_evidence(
+    tmp_path, monkeypatch, terminal_status, corruption, expected, historical
+):
+    from pathlib import Path
+
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1] / "adapters"))
+    from test_paper_allocation import IB, broker as adapter_broker, spec as adapter_spec
+
+    class PartialIB(IB):
+        def placeOrder(self, contract, order):
+            trade = super().placeOrder(contract, order)
+            trade.orderStatus.status = "Cancelled"
+            trade.orderStatus.filled = 1
+            trade.orderStatus.remaining = order.totalQuantity - 1
+            trade.fills[0].execution.shares = 1
+            return trade
+
+        def reqCompletedOrders(self, apiOnly):
+            return [self.trade]
+
+        def reqExecutions(self):
+            return self.trade.fills
+
+    class AdapterBroker(Broker):
+        def __init__(self):
+            super().__init__()
+            self.values = replace(
+                self.values, usd_cash=D("10000"), usd_settled=D("10000")
+            )
+            self.ib = PartialIB()
+            self.port = adapter_broker(self.ib)
+
+        def prepare(self, config):
+            self.port.prepare(config)
+
+        def execute(self, command, record):
+            self.commands.append(command)
+
+            def record_observation(outcome):
+                record(replace(outcome, status="partial") if historical else outcome)
+
+            out = self.port.execute(command, record_observation)
+            if historical:
+                out = replace(out, status="partial")
+            self.positions["TEST.US"] += out.filled
+            return out
+
+        def reconcile(self, commands, initial_positions):
+            self.port.prepare_reconciliation(adapter_spec())
+            return self.port.reconcile(commands, initial_positions)
+
+    broker = AdapterBroker()
+    runner = run(tmp_path, broker, adapter_spec())
+    assert runner.run() == "partial"
+    assert runner.state.unresolved()
+    if historical:
+        statuses = [
+            e["status"]
+            for e in runner.state.journal.read()
+            if e["kind"] == "order_event"
+        ]
+        assert statuses == ["partial"]
+        # Restart recovery uses a fresh adapter against the surviving broker evidence.
+        broker.port = adapter_broker(broker.ib)
+        runner = run(tmp_path, broker, adapter_spec())
+    broker.ib.trade.orderStatus.status = terminal_status
+    if corruption == "fills":
+        broker.ib.trade.fills = []
+    elif corruption == "quantity":
+        broker.ib.trade.orderStatus.filled = broker.commands[0].intent.quantity + 1
+    elif corruption == "identity":
+        broker.ib.trade.fills[0].execution.orderId = 999
+    elif corruption == "position":
+        broker.positions["TEST.US"] = D("0")
+    if corruption:
+        with pytest.raises(AllocationError, match=expected):
+            runner.reconcile()
+        assert runner.state.unresolved()
+        assert not any(
+            e["kind"] == "run_reconciled" for e in runner.state.journal.read()
+        )
+        assert len(broker.ib.placed) == 1
+        assert broker.ib.cancelled == []
+        return
+    assert runner.reconcile() == expected
+    assert bool(runner.state.unresolved()) == (expected != "reconciled")
+    assert broker.positions == {"TEST.US": D("1")}
+    before = runner.state.journal.read()
+    if historical:
+        assert [e["status"] for e in before if e["kind"] == "order_event"] == [
+            "partial",
+            "cancelled",
+        ]
+    assert runner.reconcile() == expected
+    assert runner.state.journal.read() == before
+    assert len([event for event in before if event["kind"] == "fill"]) == 1
+    assert len(broker.ib.placed) == 1
+    assert broker.ib.cancelled == []
+    with pytest.raises((AllocationError, FileExistsError)):
+        runner.run()
+    assert len(broker.ib.placed) == 1

@@ -380,7 +380,7 @@ class IBKRPaperAllocationBroker:
             "ApiCancelled": "cancelled",
             "Inactive": "rejected",
         }.get(status.status, "unknown")
-        if filled > 0 and result != "filled":
+        if filled > 0 and result == "unknown":
             result = "partial"
         return Outcome(
             result,
