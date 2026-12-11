@@ -12,9 +12,12 @@ public final class Cli {
     if (args.length == 0 || (args.length == 1 && args[0].equals("status")))
       return Json.write(
           Map.of("execution", "disabled", "broker", "not_connected", "migration", "experimental"));
+    if (args.length == 4 && args[0].equals("allocation-plan"))
+      return AllocationCli.run(args[1], args[2], args[3]);
     Order.require(
         args.length == 5 && args[0].equals("plan"),
-        "usage: status | plan TARGETS LINEAGE FACTS UTC_TIME");
+        "usage: status | plan TARGETS LINEAGE FACTS UTC_TIME | allocation-plan POLICY SNAPSHOT"
+            + " UTC_TIME");
     Path target = Path.of(args[1]), lineage = Path.of(args[2]);
     Order.require(!Files.isSameFile(target, lineage), "target_and_lineage_must_differ");
     var handoff = Handoff.parse(read(target), read(lineage));

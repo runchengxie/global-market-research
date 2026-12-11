@@ -1,0 +1,15 @@
+{
+  "target_weight": ".5",
+  "max_target_sgd": "20000",
+  "max_shares": 500,
+  "reference_close": "100",
+  "reference_date": "2026-12-10",
+  "stock_tick": ".05",
+  "fx_tick": ".0001",
+  "stock_spread": ".005",
+  "fx_spread": ".003",
+  "stock_slippage": ".002",
+  "fx_slippage": ".0005",
+  "cash_buffer": ".005",
+  "reference_band": ".015"
+}

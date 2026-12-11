@@ -169,3 +169,42 @@ JAR 哈希、独立数据库及 schema、审核后的起始现金和持仓、现
 仍只有离线规划和只读合约探测，没有增加实际提交命令或账户执行权切换。将来切换
 还需真实订单生命周期及恢复回执通过，并明确指定单一执行者。在此之前，Python
 继续承担现有执行职责。
+
+## 保留 SGD 资金分配与 IOC 描述
+
+用户于 2026-12-11 选择保留现有 SGD 资金分配和 IOC 策略。新增的纯 Java
+`AllocationPolicy` 移植了 Python `compute_allocation`，包括现金与已结算金额取小值、
+现有敞口、参考价格区间、股数上限、股票和换汇滑点、最小价位取整、默认 0.5% 现金
+缓冲，以及买入 USD 向上取整到整美元。算术保留每次运算的 28 位有效数字和
+银行家舍入，不模拟 Python Decimal 的指数边界或溢出、下溢标志，极端指数输入
+不在等价声明范围内。通用规划器及现有股票账本、适配器保持各自原有语义。
+
+独立离线命令读取 snake_case 策略与快照对象。十进制字段必须是字符串，股数上限为
+正的 32 位整数，行情 live 标记为 JSON 布尔值。输入需包含全部策略字段、明确货币
+和带时区时间戳。未知字段、缺失字段和隐式类型转换均被拒绝。以下模板是历史合成
+样例，不是当前行情或已获批准的订单。
+
+```bash
+java -jar "$JAVA_CORE_JAR" allocation-plan \
+  config/paper-allocation-policy.example.json \
+  config/paper-allocation-snapshot.example.json 2026-12-11T15:00:00Z
+python -m competition_tools.java_allocation_parity \
+  --java "$JAVA_HOME/bin/java" --jar "$JAVA_CORE_JAR" \
+  --policy config/paper-allocation-policy.example.json \
+  --snapshot config/paper-allocation-snapshot.example.json --at 2026-12-11T15:00:00Z
+```
+
+真实私有输入和输出回执应放在源码之外。Java 输出包含七项分配结果、先换汇后买股
+的 IOC 阶段描述、输入哈希，以及刷新检查和确认换汇全额成交的前提。现有已结算
+USD 足够覆盖带缓冲的股票金额时，不生成换汇阶段。描述对象不含运行账户和股票
+合约身份，不能提交。对比工具调用实际 Python 策略与 Java JAR，逐项核对七个结果
+以及阶段的货币对、方向、数量、限价和 IOC，仅在此范围内返回
+`allocation_plan_match`。回执记录计算时间和输入哈希，拒绝变动的输入，始终保持
+`cutoverReady=false`。
+
+真实 JAR CI 覆盖已有 USD 全额或部分资金、现有敞口、精度、股票和换汇行情过期，
+以及参考价、货币、股数上限、现金拒绝场景。拒绝样例还会直接交给 Java 检查，但
+不能据此证明所有非法输入的拒绝码完全相同。这些是策略计算证据，资金执行器尚未
+接通。IOC 券商传输、CASH 合约身份、what-if、换汇结算确认、股票数量刷新、持久化
+阶段推进和重启对账仍需单独实现并进行受监督 Paper 验收。旧通用适配器仍使用 DAY，
+不能发送这些阶段描述。本次没有增加换汇、下单、常驻执行或切换命令。

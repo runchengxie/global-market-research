@@ -294,3 +294,51 @@ entry points still provide offline planning and contract-only probing; no
 operational submission command or account-owner switch has been added. A future
 cutover requires successful real lifecycle/recovery receipts and an explicit
 single-executor assignment. Until then Python remains the operational owner.
+
+## Preserved SGD allocation and IOC descriptions
+
+The user selected preserving the existing SGD-funded IOC policy on 2026-12-11.
+The new pure Java `AllocationPolicy` ports Python's `compute_allocation`, including
+settled-cash minimums, existing exposure, reference bands, share caps, stock/FX
+slippage, tick rounding, 0.5% default cash buffer and whole-dollar USD funding
+ceiling. Arithmetic preserves 28-significant-digit half-even operation rounding. It does
+not emulate Python Decimal's exponent bounds or overflow/underflow flags;
+pathological exponent inputs are outside the equivalence claim.
+It does not change the generic planner or existing stock-only ledger/transport.
+
+The separate offline CLI accepts explicit snake_case policy/snapshot objects.
+All decimal fields are strings; share caps are positive 32-bit integers and quote
+live flags are JSON booleans. Include all policy fields, explicit currencies and
+aware timestamps. Unknown fields, missing fields and implicit scalar coercions
+are rejected. The templates below are synthetic historical fixtures, not current
+quotes or approved orders:
+
+```bash
+java -jar "$JAVA_CORE_JAR" allocation-plan \
+  config/paper-allocation-policy.example.json \
+  config/paper-allocation-snapshot.example.json 2026-12-11T15:00:00Z
+python -m competition_tools.java_allocation_parity \
+  --java "$JAVA_HOME/bin/java" --jar "$JAVA_CORE_JAR" \
+  --policy config/paper-allocation-policy.example.json \
+  --snapshot config/paper-allocation-snapshot.example.json --at 2026-12-11T15:00:00Z
+```
+
+Keep real private inputs and output receipts outside source. The Java output
+contains all seven allocation values plus FX-before-stock IOC leg descriptions,
+input hashes, and explicit fresh-check/confirmed-FX-fill prerequisites. When
+existing settled USD covers the buffered notional there is no FX leg. These
+objects omit operational account/stock contract identity and cannot be submitted.
+The comparison invokes the actual Python policy and actual Java JAR, checks all
+seven values and leg pair/side/quantity/limit/IOC semantics and returns
+`allocation_plan_match` only for that scoped comparison. It records the evaluation
+time and hashes, rejects changed inputs and always keeps `cutoverReady=false`.
+
+Actual-JAR CI covers funded/unfunded USD balances, existing exposure, precision,
+stale stock/FX, reference/currency/share-cap/cash rejection. Rejected fixtures are
+also checked directly against Java; they do not establish identical rejection
+codes for all invalid inputs. This is policy calculation evidence, not a running
+funding executor. IOC broker transport, qualified CASH identity, what-if,
+confirmed FX settlement, refreshed stock sizing, durable stage progression and
+restart reconciliation still need separate implementation and supervised Paper
+acceptance. The old generic adapter still uses DAY and cannot send these leg
+descriptions. No FX/order submission, daemon or cutover command was introduced.

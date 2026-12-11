@@ -1,0 +1,23 @@
+{
+  "nav_sgd": "10000",
+  "gross_sgd": "0",
+  "sgd_cash": "10000",
+  "usd_cash": "0",
+  "sgd_settled": "10000",
+  "usd_settled": "0",
+  "account_currency": "SGD",
+  "stock_currency": "USD",
+  "fx_pair": "USD/SGD",
+  "stock": {
+    "bid": "99.99",
+    "ask": "100",
+    "at": "2026-12-11T15:00:00Z",
+    "live": true
+  },
+  "fx": {
+    "bid": "1.30",
+    "ask": "1.301",
+    "at": "2026-12-11T15:00:00Z",
+    "live": true
+  }
+}

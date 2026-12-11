@@ -40,7 +40,7 @@ jobs:
       - name: Compare actual Python and Java quantity planners offline
         env:
           PAPER_PARITY_JAR: ${{ runner.temp }}/paper-core/paper-execution-0.1.0-SNAPSHOT.jar
-        run: uv run --locked --extra test pytest -q tests/competition_tools/test_java_plan_parity.py tests/competition_tools/test_java_plan_parity_integration.py
+        run: uv run --locked --extra test pytest -q tests/competition_tools/test_java_plan_parity.py tests/competition_tools/test_java_plan_parity_integration.py tests/competition_tools/test_java_allocation_parity.py tests/competition_tools/test_java_allocation_parity_integration.py
       - name: Check default remains disconnected
         run: java -jar "$RUNNER_TEMP/paper-core/paper-execution-0.1.0-SNAPSHOT.jar" status
       - name: Install checksum-pinned official SDK externally
