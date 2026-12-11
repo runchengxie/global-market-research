@@ -50,6 +50,14 @@ Diagnostics retain numeric warning codes and a tightly sanitized optional farm
 name, not raw broker messages or account identifiers. Order and cutover flags
 remain false. The operational broker adapter's error handling is unchanged.
 
+The corrected production probe was then built from reviewed candidate `43e6784`
+and run once with a fresh runtime-bound request. It returned
+`paper_connection_and_contracts_verified` for SPY while retaining
+`serviceWarnings=[{brokerErrorCode:2157,farm:secdefhk}]`. Its failure code was null,
+and `ordersEnabled`/`cutoverReady` remained false. The request, runtime and receipt
+are retained privately. This closes the selected SPY connection/contract gate;
+it does not verify cash, market data, what-if, IOC execution or recovery.
+
 ## Remaining implementation gaps
 
 | Area | Actual gap | Required behavior |

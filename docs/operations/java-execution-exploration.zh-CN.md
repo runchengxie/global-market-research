@@ -43,6 +43,12 @@ IBKR 明确说明，error 回调同时承载信息、系统状态和请求错误
 不增加自动重试。诊断只保留数字错误码和经过严格过滤的可选节点名，不输出券商
 原始消息或账户标识。下单、切换标志始终为 false，交易适配器的错误处理没有放宽。
 
+随后从经审查的候选版本 `43e6784` 构建修正后的正式探针，用新的、绑定运行环境的
+请求执行了一次只读验收。SPY 返回 `paper_connection_and_contracts_verified`，同时
+保留 `serviceWarnings=[{brokerErrorCode:2157,farm:secdefhk}]`，failure code 为空，
+`ordersEnabled` 和 `cutoverReady` 仍为 false。请求、运行环境及回执均私有保留。
+这完成了指定 SPY 的连接与合约验收，尚未验证资金、行情、what-if、IOC 执行或恢复。
+
 ## 剩余实现缺口
 
 | 部分 | 现有代码的缺口 | 需要补齐的行为 |

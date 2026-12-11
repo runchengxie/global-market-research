@@ -12,13 +12,13 @@ the original deadline. Request-specific2157, unknown errors, unexpected callback
 identities, order activity and incomplete/ambiguous/mismatched contracts fail.
 Keep all order/cutover gates false. Do not relax operational broker handling.
 
-- [ ] Add failing fixtures for warning+complete contract, warning-only timeout,
+- [x] Add failing fixtures for warning+complete contract, warning-only timeout,
   warning+request error and request-specific2157.
-- [ ] Add bounded sanitized service-warning diagnostics, preserving old diagnostic
+- [x] Add bounded sanitized service-warning diagnostics, preserving old diagnostic
   constructors for existing callers; implement scoped classification.
-- [ ] Run offline tests and independent review. Repeat the reviewed production
+- [x] Run offline tests and independent review. Repeat the reviewed production
   probe once with a fresh request to establish contract-only acceptance.
-- [ ] Publish bilingual exploration report covering actual IOC/facts/stage/cash
+- [x] Publish bilingual exploration report covering actual IOC/facts/stage/cash
   recovery gaps and a three-PR implementation sequence. Do not present planning
   or generic stock recovery as a completed allocation executor.
 - [ ] PR/checks/current-combined merge, main/Pages verification, private retention
