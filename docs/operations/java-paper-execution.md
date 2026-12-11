@@ -219,3 +219,78 @@ diagnostics instead of discarding the reason.
 See [IBKR's error-code documentation](https://www.interactivebrokers.com/docs/tws-api/doc/error/codes)
 (checked 2026-12-10). Service recovery needs a new reviewed request. Login and
 account matching do not establish that contract/data services or execution are ready.
+
+
+## Offline Python/Java comparison
+
+The quantity comparison command invokes the existing Python `plan_rebalance` and
+the packaged Java `plan` command on the same raw v1 targets, explicit lineage and
+facts. It does not connect to Gateway or create a ledger. Use immutable inputs:
+the receipt hashes all three files, checks them before/after Java, and requires
+Java's target/lineage hashes to match.
+
+```bash
+python -m competition_tools.java_plan_parity \
+  --java "$JAVA_HOME/bin/java" --jar "$JAVA_CORE_JAR" \
+  --targets "$TARGETS" --lineage "$LINEAGE" --facts "$FACTS" --at "$UTC_TIME"
+```
+
+Redirect stdout to a new private external evidence file. Exit zero means only
+`quantity_delta_match`: ordered symbol, BUY/SELL and decimal quantity agree.
+`difference` and `not_comparable` exit nonzero. Raw Java diagnostics and account
+values are omitted. The receipt always has `cutoverReady=false` and lists the
+unverified semantics. Preserve the Java JAR, source revision and validation logs
+with the receipt. Root Python tests skip the actual-JAR matrix when
+`PAPER_PARITY_JAR` is absent; Java CI supplies that variable and requires the real
+paired tests. `PAPER_PARITY_JAVA` optionally selects a Java executable.
+
+This is deliberately partial evidence. Python's generic rebalance computes only
+explicit quantity deltas. It has no corresponding weight derivation or Java risk
+checks. Python rejects zero target quantities, while Java permits a zero target
+for liquidation. Python's separate SGD-funded allocation policy adds FX stages,
+slippage and IOC limits; the Java adapter uses DAY and currently requires
+base-currency funding at execution. Matching quantity deltas cannot establish
+matching risk, limit, time-in-force, funding or send-time safety decisions. These
+remain operational migration blockers until an explicit policy choice is reviewed.
+
+## Acceptance status (2026-12-11)
+
+The previous Gateway session's private lifecycle log recorded shutdown at 23:45
+on 2026-12-10. Its old settings and retained lease were preserved. A fresh isolated
+single-attempt Paper login restored the API listener. A new official-Java
+contract-only request again matched the selected Paper account, then failed SPY
+qualification with `security_definition_service_unavailable` / IBKR `2157`.
+No automated retry, order, cancellation, market-data subscription or cutover was
+performed. The broker service cause remains unresolved; do not reinterpret this
+as successful qualification. Bounded TCP-only checks to the officially documented
+US East and Hong Kong primary servers succeeded on both ports 4000 and 4001.
+That narrows the diagnosis but does not prove the security-definition farm is
+healthy or identify its failing connection. Check Gateway connection status and
+the broker's service/network diagnostics before preparing another request. Do not disable
+read-only mode or alter network/security settings to bypass this gate.
+
+Deterministic tests now also kill a JVM after the simulated broker has durably
+recorded a partial fill of 4/10 followed by cancellation. Two fresh recovery JVMs
+must restore the cancelled state, filled quantity, position and broker identity,
+rebuild the same ledger and retain exactly one send. This validates simulated
+snapshot recovery, not real broker cancellation callbacks or live reconciliation.
+
+Network-check reference (checked 2026-12-11): [IBKR connectivity diagnostics](https://www.interactivebrokers.com/support/faq/content/check-solve-connectivity-issues-affecting-104945705).
+
+## Next supervised acceptance record
+
+Before enabling any submission capability, prepare a private review record with
+the exact Paper account/client, source and JAR hashes, dedicated database/schema,
+reviewed starting cash/positions, existing and uncertain orders, symbol/conId,
+quantity, price cap, tick, currency, DAY/IOC policy decision, session window and
+kill-switch path. Specify the cancellation trigger, possible fill outcome,
+process-kill point and expected restart/order/execution/position queries. Agree a
+rollback owner and keep Python stopped for the supervised trial. Do not infer
+zero holdings or empty orders from missing query completion markers.
+
+Contract qualification and the semantics above must be resolved first. Present
+that concrete record for separate order authorization. The current packaged
+entry points still provide offline planning and contract-only probing; no
+operational submission command or account-owner switch has been added. A future
+cutover requires successful real lifecycle/recovery receipts and an explicit
+single-executor assignment. Until then Python remains the operational owner.

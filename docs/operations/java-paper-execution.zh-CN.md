@@ -110,3 +110,62 @@ java -cp "$PROBE_CP" org.globalmarket.paper.PaperProbeMain \
 经授权，已有 IBC 启动器完成 Paper 登录，官方 Java API 已连接并匹配所选 Paper 账户。SPY 合约确认仍被 IBKR `2157` 阻塞，即合约定义数据服务连接断开。没有完成订单、撤单、成交、交易进程重启或执行者切换验收。私人回执保留两次失败请求，没有重复使用。失败回执现保留白名单错误码和不含敏感信息的边界诊断，不再丢弃具体原因。
 
 参见[IBKR 官方错误码说明](https://www.interactivebrokers.com/docs/tws-api/doc/error/codes)（核对于 2026-12-10）。服务恢复后需要新的审核请求，登录和账户匹配不能证明合约、行情服务或执行已就绪。
+
+
+## Python 与 Java 的离线对比
+
+数量对比命令用同一份原始 v1 targets、独立 lineage 和 facts，分别调用现有 Python
+`plan_rebalance` 和打包后的 Java `plan`。它不连接 Gateway，也不创建账本。
+输入应保持不变。回执记录三个文件的 SHA256，在 Java 运行前后检查文件，并核对
+Java 返回的 targets、lineage 哈希。
+
+```bash
+python -m competition_tools.java_plan_parity \
+  --java "$JAVA_HOME/bin/java" --jar "$JAVA_CORE_JAR" \
+  --targets "$TARGETS" --lineage "$LINEAGE" --facts "$FACTS" --at "$UTC_TIME"
+```
+
+将 stdout 重定向到外部新建的私有证据文件。退出码为零只代表
+`quantity_delta_match`，即按顺序比较的标的、BUY/SELL 和十进制数量相同。
+`difference` 和 `not_comparable` 返回非零。输出不包含账户值或 Java 原始诊断。
+回执始终保留 `cutoverReady=false` 和未验证语义列表。请同时保留 Java JAR、源码
+版本及验证日志。未设置 `PAPER_PARITY_JAR` 时，根 Python 测试跳过真实 JAR 矩阵。
+Java CI 会设置该变量并强制运行。`PAPER_PARITY_JAVA` 可指定 Java 可执行文件。
+
+这些结果只覆盖部分行为。Python 通用调仓器只计算明确数量的差额，没有对应的权重
+推导和 Java 风控。Python 拒绝目标数量为零，Java 则允许以零目标清仓。Python 独立
+的 SGD 资金分配策略还包含换汇、滑点及 IOC 限价，Java 适配器使用 DAY，执行时要求
+标的货币与账户基础货币相同。数量一致不能证明风控、限价、有效期、资金或发送前
+安全检查一致。正式迁移前仍需审阅并明确这些策略选择。
+
+## 验收状态（2026-12-11）
+
+前一 Gateway 会话的私有日志记录了 2026-12-10 23:45 的关闭流程。旧设置及保留的
+启动声明均未修改。本次用隔离设置执行了一次 Paper 登录，API 端口恢复监听。
+新建的官方 Java 只读合约请求再次匹配到指定 Paper 账户，随后在 SPY 合约查询阶段
+因 `security_definition_service_unavailable` / IBKR `2157` 失败。
+没有自动重试、下单、撤单、行情订阅或执行器切换。服务故障原因尚未解决，不能将
+此结果算作合约验收通过。针对官方公布的美国东部及香港主服务器，4000 和 4001
+端口的四次限时 TCP 探测均成功。这缩小了排查范围，但不能证明合约定义服务正常，
+也不能确定其故障连接。下一次准备请求前，应先检查 Gateway 连接状态和券商服务、
+网络诊断。不得关闭只读模式或修改网络安全设置绕过验收。
+
+确定性测试还增加了一个场景，模拟券商持久化 4/10 部分成交和随后撤单后，强制杀掉
+JVM。两个新恢复进程必须还原撤单状态、成交数量、持仓及券商身份，重建相同账本，
+并保持仅一次发送。这验证了模拟快照恢复，尚未证明真实券商撤单回调或对账通过。
+
+网络探测依据：[IBKR 连接诊断说明](https://www.interactivebrokers.com/support/faq/content/check-solve-connectivity-issues-affecting-104945705)（2026-12-11 核查）。
+
+## 下一次受监督验收记录
+
+启用任何提交能力前，先准备私有审阅记录，列明具体 Paper 账户及 client、源码和
+JAR 哈希、独立数据库及 schema、审核后的起始现金和持仓、现存及结果未知的订单、
+标的和 conId、数量、价格上限、最小变动价位、货币、DAY/IOC 策略、时段及紧急停止
+文件。还需写明撤单触发条件、可能成交结果、杀进程时点，以及预期的重启、订单、
+成交和持仓查询。明确回退负责人，并在受监督试验期间停止 Python。缺少查询完成
+标记时，不能推定持仓或订单为空。
+
+先完成合约验收和上述语义选择，再将具体记录交由用户单独授权下单。当前打包入口
+仍只有离线规划和只读合约探测，没有增加实际提交命令或账户执行权切换。将来切换
+还需真实订单生命周期及恢复回执通过，并明确指定单一执行者。在此之前，Python
+继续承担现有执行职责。

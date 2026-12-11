@@ -25,13 +25,23 @@ public final class CrashWorker {
                   "send\n",
                   StandardOpenOption.CREATE,
                   StandardOpenOption.APPEND);
-              String json =
-                  Json.write(
-                      new Order.View(
-                          i,
-                          new Order.Binding(7, 11, 55, i.intentId()),
-                          Order.State.ACCEPTED,
-                          BigDecimal.ZERO));
+              var remote =
+                  new Order.View(
+                      i,
+                      new Order.Binding(7, 11, 55, i.intentId()),
+                      Order.State.ACCEPTED,
+                      BigDecimal.ZERO);
+              if (args[0].equals("submit-partial-cancel")) {
+                remote =
+                    remote.apply(
+                        new Order.Event(
+                            "partial-fill", Order.State.PARTIALLY_FILLED, new BigDecimal("4"), 55));
+                remote =
+                    remote.apply(
+                        new Order.Event(
+                            "cancelled", Order.State.CANCELLED, new BigDecimal("4"), 55));
+              }
+              String json = Json.write(remote);
               Path stage = file.resolveSibling("broker.stage");
               try (var out =
                   FileChannel.open(
@@ -63,7 +73,7 @@ public final class CrashWorker {
                   true,
                   true,
                   Map.of("intent-1", remote),
-                  Map.of(1001, BigDecimal.ZERO));
+                  Map.of(1001, remote.filled()));
             } catch (Exception e) {
               throw new IllegalStateException(e);
             }
@@ -71,7 +81,8 @@ public final class CrashWorker {
         };
     try (var s = new Ledger(System.getenv("CRASH_TEST_JDBC")).account("DU_TEST")) {
       var executor = new Executor(s, broker);
-      if (args[0].equals("submit")) executor.submit(OrderTest.intent(), true);
+      if (args[0].equals("submit") || args[0].equals("submit-partial-cancel"))
+        executor.submit(OrderTest.intent(), true);
       else {
         executor.reconcile();
         executor.submit(OrderTest.intent(), true);
