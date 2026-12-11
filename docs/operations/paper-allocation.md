@@ -45,3 +45,23 @@ Exit codes: 0 offline plan/reconciled, 2 blocked, 3 partial, 4 unknown. A reconc
 The recovered calculator maps to `packages/execution_policies/paper_allocation.py`; the old one-off runner's responsibilities map to `apps/execution_runner/paper_*` and `adapters/ibkr/paper_allocation.py`. The original five source/test/plan files remain retained, with private hashes and disposition in the project's retention inventory. No original recovery file or historical result was removed.
 
 Before merge, prepare a supervised, bounded Paper-only test specifying the account, contract, session, quantity, price/cash cap, any FX leg and cancellation procedure. Obtain current execution authorization for those exact mutations. Record Paper connection, qualification, what-if, submission, cancellation, fills, restart recovery and reconciliation separately. Include a deliberately interrupted/uncertain attempt and demonstrate that a different run ID is blocked and read-only reconciliation sends no order. Use the stable reviewed source revision; a temporary worktree must not host a scheduled deployment. If any required lifecycle evidence is absent, keep the PR open and label it unverified.
+
+## Terminal orders with partial fills
+
+The IBKR adapter preserves terminal `Cancelled`/`ApiCancelled` as `cancelled` and
+`Inactive` as `rejected`, including nonzero filled quantity. A run with partial
+execution still returns the business result `partial` and stops further stages.
+Working or unknown broker orders with fills remain `partial` and unresolved.
+
+Reconciliation requires fresh matching broker orders/executions and verified
+positions before clearing uncertainty. Older journals that recorded a terminal
+partial fill as `partial` remain intact: recovery appends verified terminal
+evidence and deduplicates existing executions. Repeated recovery does not resend
+orders or count fills again. Missing executions, conflicting identities, excessive
+quantities and changed positions remain blocked. This is order/position recovery;
+it does not establish complete currency cash reconciliation.
+
+The 2026-12-11 correction was verified with synthetic adapter/runner regressions,
+including historical journal recovery. It has not been verified through a newly
+submitted Paper partial-fill/cancel order. No runtime restart or scheduler change
+is performed by this code change.

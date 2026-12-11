@@ -109,3 +109,8 @@ complete double-currency FX cash ledger; do not describe it as cash reconciliati
 Completion records must distinguish order reconciliation, cash verification,
 FX-only resolution, partial allocation and full allocation. No such outcome is
 inferred from a successful offline plan or a matching securities position alone.
+
+
+## Python recovery correction
+
+The Python terminal partial-fill correction preserves cancelled/rejected evidence and supports recovery of old partial journals. See [Paper allocation](paper-allocation.md). This source fix does not perform an operational restart or Paper-order acceptance.
