@@ -153,7 +153,17 @@ class PaperAllocationRunner:
             self.spec.policy.stock_tick if stock else self.spec.policy.fx_tick,
         )
 
-    def _record_outcome(self, command, out):
+    def _record_fill(self, command, execution_id, quantity, price):
+        self.state.record(
+            f"fill:{execution_id}",
+            "fill",
+            order_id=command.intent.order_id,
+            execution_id=execution_id,
+            quantity=str(quantity),
+            price=str(price),
+        )
+
+    def _record_outcome(self, command, out, *, history=()):
         number(out.filled)
         number(out.remaining)
         number(out.average_price)
@@ -185,16 +195,28 @@ class PaperAllocationRunner:
             total += number(quantity, positive=True)
             if number(price, positive=True) > command.limit_price:
                 raise AllocationError("fill_outside_limit")
-            self.state.record(
-                f"fill:{execution_id}",
-                "fill",
-                order_id=command.intent.order_id,
-                execution_id=execution_id,
-                quantity=str(quantity),
-                price=str(price),
-            )
+            # Preserve each live fill immediately, even if later evidence is incomplete.
+            if not history:
+                self._record_fill(command, execution_id, quantity, price)
         if total != out.filled:
             raise AllocationError("execution_quantity_unconfirmed")
+        if history:
+            # Validate recovery snapshots against the journal before appending fills.
+            executions = {key: (qty, price) for key, qty, price in out.executions}
+            for event in history:
+                if event.get("order_id") != command.intent.order_id:
+                    continue
+                if (
+                    event["kind"] == "order_event"
+                    and Decimal(event["filled"]) > out.filled
+                ):
+                    raise AllocationError("recovery_history_conflict")
+                if event["kind"] == "fill" and executions.get(
+                    event["execution_id"]
+                ) != (Decimal(event["quantity"]), Decimal(event["price"])):
+                    raise AllocationError("recovery_history_conflict")
+            for execution_id, quantity, price in out.executions:
+                self._record_fill(command, execution_id, quantity, price)
         self.state.record(
             f"{command.intent.order_id}:status:{out.status}:{out.filled}:{out.remaining}",
             "order_event",
@@ -352,7 +374,7 @@ class PaperAllocationRunner:
                 return "unknown"
             for command in commands:
                 out = observations[command.intent.order_id]
-                self._record_outcome(command, out)
+                self._record_outcome(command, out, history=events)
                 if out.status not in {"filled", "cancelled", "rejected"}:
                     return "partial" if out.filled else "unknown"
                 if command.stage == "stock":

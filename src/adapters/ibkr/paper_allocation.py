@@ -393,6 +393,8 @@ class IBKRPaperAllocationBroker:
 
     def reconcile(self, commands, initial_positions):
         self._identity()
+        from ib_insync.util import UNSET_DOUBLE
+
         completed = self.ib.reqCompletedOrders(apiOnly=False)
         fills = self.ib.reqExecutions()
         result = {}
@@ -421,7 +423,15 @@ class IBKRPaperAllocationBroker:
                 if f.execution.acctNumber == self.spec.account
                 and f.execution.orderRef == command.intent.order_id
             ]
-            result[command.intent.order_id] = self._outcome(command, trade)
+            outcome = self._outcome(command, trade)
+            # completedOrder can create a fresh OrderStatus with default zeros.
+            reported = getattr(trade.order, "filledQuantity", None)
+            if reported is None or reported == UNSET_DOUBLE:
+                if not outcome.filled:
+                    raise AllocationError("completed_quantity_unconfirmed")
+            elif Decimal(str(reported)) != outcome.filled:
+                raise AllocationError("completed_quantity_disagrees")
+            result[command.intent.order_id] = outcome
         return result
 
     def close(self):

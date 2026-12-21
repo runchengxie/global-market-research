@@ -362,3 +362,99 @@ def test_real_adapter_partial_recovery_requires_terminal_evidence(
     with pytest.raises((AllocationError, FileExistsError)):
         runner.run()
     assert len(broker.ib.placed) == 1
+
+
+@pytest.mark.parametrize(
+    "lost, reported, error",
+    [
+        (True, 1, "completed_quantity_disagrees"),
+        (False, 1, "completed_quantity_disagrees"),
+        (True, None, "completed_quantity_unconfirmed"),
+        (False, 0, "recovery_history_conflict"),
+        (True, 0, None),
+        (False, "changed_id", "recovery_history_conflict"),
+    ],
+)
+def test_fx_recovery_requires_consistent_completed_order(
+    tmp_path, monkeypatch, lost, reported, error
+):
+    from copy import copy
+    from pathlib import Path
+
+    from ib_insync import OrderState
+    from ib_insync.wrapper import Wrapper
+
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1] / "adapters"))
+    from test_paper_allocation import IB, broker as adapter_broker, spec as adapter_spec
+
+    class FxIB(IB):
+        def placeOrder(self, contract, order):
+            trade = super().placeOrder(contract, order)
+            trade.orderStatus.status = "Cancelled"
+            filled = 0 if lost and reported == 0 else 1
+            trade.orderStatus.filled = filled
+            trade.orderStatus.remaining = order.totalQuantity - filled
+            if filled:
+                trade.fills[0].execution.shares = filled
+            else:
+                trade.fills = []
+            return trade
+
+        def reqCompletedOrders(self, apiOnly):
+            if reported == "changed_id":
+                return [self.trade]
+            order = copy(self.trade.order)
+            order.orderId = 0
+            if reported is not None:
+                order.filledQuantity = reported
+            wrapper = Wrapper(None)
+            wrapper._results["completedOrders"] = []
+            wrapper.completedOrder(
+                self.trade.contract, order, OrderState(status="Cancelled")
+            )
+            return wrapper._results["completedOrders"]
+
+        def reqExecutions(self):
+            if reported == "changed_id":
+                self.trade.fills[0].execution.execId = "replacement"
+                return self.trade.fills
+            return []
+
+    class FxBroker(Broker):
+        def prepare(self, config):
+            self.port.prepare(config)
+
+        def execute(self, command, record):
+            self.commands.append(command)
+            if lost:
+                self.port.execute(command, lambda _: None)
+                raise OSError("synthetic response lost")
+            return self.port.execute(command, record)
+
+        def reconcile(self, commands, initial_positions):
+            self.port.prepare_reconciliation(adapter_spec())
+            return self.port.reconcile(commands, initial_positions)
+
+    ib = FxIB()
+    broker = FxBroker()
+    broker.port = adapter_broker(ib)
+    runner = run(tmp_path, broker, adapter_spec())
+    assert runner.run() == ("unknown" if lost else "partial")
+    assert runner.state.unresolved()
+    assert [c.stage for c in broker.commands] == ["fx"]
+    before = runner.state.journal.read()
+    broker.port = adapter_broker(ib)
+    restarted = run(tmp_path, broker, adapter_spec())
+    if error:
+        with pytest.raises(AllocationError, match=error):
+            restarted.reconcile()
+        assert restarted.state.unresolved()
+        assert restarted.state.journal.read() == before
+    else:
+        assert restarted.reconcile() == "reconciled"
+        assert not restarted.state.unresolved()
+        after = restarted.state.journal.read()
+        assert restarted.reconcile() == "reconciled"
+        assert restarted.state.journal.read() == after
+    assert len(ib.placed) == 1
+    assert ib.cancelled == []

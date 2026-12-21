@@ -65,3 +65,10 @@ The 2026-12-11 correction was verified with synthetic adapter/runner regressions
 including historical journal recovery. It has not been verified through a newly
 submitted Paper partial-fill/cancel order. No runtime restart or scheduler change
 is performed by this code change.
+
+On restart, a fresh completed order can have a default zero in
+`orderStatus.filled`. Recovery requires an explicit zero in `order.filledQuantity`
+to confirm no fills. A conflicting quantity blocks recovery even if the execution
+query returns nothing. The snapshot must preserve the recorded cumulative fill
+and every prior execution ID, quantity and price. These checks also apply to FX,
+where an unchanged stock position cannot confirm the cash movement.
