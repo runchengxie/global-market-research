@@ -214,3 +214,8 @@ USD 足够覆盖带缓冲的股票金额时，不生成换汇阶段。描述对�
 
 全局 `2157/secdefhk` 告警没有阻止 SPY 或 USD/SGD 合约查询。旧探针在读取具体结果
 之前就退出了。详见 [最新探索](java-execution-exploration.zh-CN.md)。下单与执行器切换仍未启用。
+
+
+## 后续资金分配协议试验
+
+[资金分配与恢复离线试验](allocation-recovery-experiment.zh-CN.md)记录了 34 个合成场景和生产设计建议，不会启用执行器。

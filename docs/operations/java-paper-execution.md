@@ -348,3 +348,8 @@ descriptions. No FX/order submission, daemon or cutover command was introduced.
 
 The global `2157/secdefhk` warning did not prevent SPY or USD/SGD contract lookup.
 The old probe stopped before reading those results. See [Latest investigation](java-execution-exploration.md). Orders and cutover remain disabled.
+
+
+## Next allocation protocol experiment
+
+[Offline allocation recovery experiment](allocation-recovery-experiment.md) records 34 synthetic scenarios and the production design proposal. It does not activate an executor.
