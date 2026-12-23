@@ -18,6 +18,7 @@ LSTM/MoE 研究：[实验协议与运行命令](docs/research/lstm-moe.zh-CN.md)
 | 先跑一个例子，看看项目怎么用 | [离线演示入门](docs/operations/team-quickstart.zh-CN.md) |
 | 拿过去的行情试跑策略 | [研究示例](research/README.zh-CN.md) |
 | 准备行情数据 | [数据准备](docs/research/datasets.zh-CN.md) |
+| 研究 A 股盘前信号 | [日韩股市与加密资产研究计划](docs/research/asia-crypto-signals.zh-CN.md) |
 | 看懂已有结果和它们的限制 | [研究结果说明](docs/research/strategy-validation-2026-10-19.zh-CN.md) |
 | 查看最新的敏感性检查 | [稳健性结果](docs/research/strategy-robustness.zh-CN.md)与[补数据步骤](docs/research/data-refresh.zh-CN.md) |
 | 比较简单反转、机器学习和加密每周调仓 | [反转与周频研究](docs/research/incremental-research.zh-CN.md) |
