@@ -18,6 +18,7 @@ New here? Start with an offline example. It uses made-up data, runs on your comp
 | Run a first example | [Offline quickstart](docs/operations/team-quickstart.md) |
 | Try a strategy on past prices | [Research examples](research/README.md) |
 | Prepare a dataset | [Data preparation](docs/research/datasets.md) |
+| Explore A-share pre-open signals | [Japan, Korea and crypto research plan](docs/research/asia-crypto-signals.md) |
 | Understand the existing results | [Research results and limitations](docs/research/strategy-validation-2026-10-19.md) |
 | Inspect the latest sensitivity checks | [Robustness results](docs/research/strategy-robustness.md) and [fresh-data steps](docs/research/data-refresh.md) |
 | Compare simple reversal, learned signals and weekly crypto trading | [Incremental research](docs/research/incremental-research.md) |
