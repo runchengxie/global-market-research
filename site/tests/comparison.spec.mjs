@@ -58,3 +58,21 @@ test('both languages retain every comparison and its reason without JavaScript',
  }
  await context.close();
 });
+
+test('print waits for offscreen comparisons and the figure list moves focus',async({page})=>{
+  await page.addInitScript(()=>{
+    window.print=()=>{
+      const plots=document.querySelectorAll('[data-cmp-chart] canvas');
+      document.body.dataset.printed=String(plots.length);
+    };
+  });
+  await page.goto('/global-market-research/factors/');
+  const tools=page.locator('.edition-tools');
+  await tools.locator('[data-print-edition]').click();
+  await expect(page.locator('body')).toHaveAttribute('data-printed',/^[1-9]/);
+  await tools.locator('summary').click();
+  await tools.locator('li button').first().click();
+  await expect(page.locator('figure:focus')).toHaveCount(1);
+  await page.emulateMedia({media:'print'});
+  await expect(tools).toBeHidden();
+});

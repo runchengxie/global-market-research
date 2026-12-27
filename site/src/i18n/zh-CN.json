@@ -1,4 +1,5 @@
 {
+  "edition": {"contents": "图表目录", "print": "打印或保存 PDF"},
   "appearance": {
     "label": "外观",
     "system": "跟随系统",

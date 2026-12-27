@@ -37,12 +37,12 @@ const armName=(id:string)=>t.arms[id as keyof typeof t.arms];
  <script type="application/json" data-incremental-config set:html={JSON.stringify({locale,t}).replaceAll('<','\\u003c')}/>
 </section>
 <script>
+ import {observeChart} from '../scripts/print-charts';
  document.querySelectorAll('[data-incremental-view]').forEach(root=>{
-  const observer=new IntersectionObserver(async entries=>{
-   if(!entries.some(entry=>entry.isIntersecting))return;observer.disconnect();
+  observeChart(root, async () => {
    try{const {mountIncremental}=await import('../scripts/incremental-charts.mjs');mountIncremental(root);}
    catch(error){console.error('Incremental chart unavailable; evidence tables remain available',error);}
-  },{rootMargin:'200px'});observer.observe(root);
+  });
  });
 </script>
 <style>

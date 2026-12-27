@@ -54,13 +54,13 @@ const highlights=controlsHighlights(snapshot);
  <details><summary>{t.provenance}</summary><p>{date(snapshot.as_of)}</p><p><code>{snapshot.code_commit}</code><br/><code>{snapshot.plan_sha256}</code><br/><code>{readiness.observation.protocol_id}</code></p></details>
 </section>
 <script>
+ import {observeChart} from '../scripts/print-charts';
  const root=document.getElementById('strategy-controls');
  if(root?.dataset.ready==='pending'){
-  const observer=new IntersectionObserver(async entries=>{
-   if(!entries.some(e=>e.isIntersecting))return;observer.disconnect();
+  observeChart(root, async () => {
    try{const {mountStrategyControls}=await import('../scripts/strategy-controls-charts.mjs');mountStrategyControls(root);}
    catch(error){const config=JSON.parse(root.querySelector('[data-controls-config]')!.textContent!);root.querySelector('[data-controls-status]')!.textContent=config.t.loadError;root.dataset.ready='error';console.error('Strategy controls charts could not load',error);}
-  },{rootMargin:'200px'});observer.observe(root);
+  });
  }
 </script>
 <style>

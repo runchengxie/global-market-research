@@ -55,15 +55,13 @@ const heatmap=feeWindowCells(snapshot,{market:"US",strategy:"buy_hold"});
   <script type="application/json" data-dashboard-config set:html={JSON.stringify({locale,t}).replaceAll("<","\u003c")} />
 </section>
 <script>
+ import {observeChart} from '../scripts/print-charts';
   const root=document.getElementById("performance");
   if(root){
-    const observer=new IntersectionObserver(async(entries)=>{
-      if(!entries.some(e=>e.isIntersecting))return;
-      observer.disconnect();
+    observeChart(root, async () => {
       try { const {mountPerformanceDashboard}=await import("../scripts/performance-charts.mjs"); await mountPerformanceDashboard(root); }
       catch(error){const config=JSON.parse(root.querySelector("[data-dashboard-config]")!.textContent!);root.querySelector("[data-chart-status]")!.textContent=config.t.loadError;root.dataset.ready="error";console.error("Performance dashboard could not load",error);}
-    },{rootMargin:"200px"});
-    observer.observe(root);
+    });
   }
 </script>
 <style>
