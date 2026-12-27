@@ -9,17 +9,17 @@
       "history_observations": 2280
     },
     {
-      "id": "index_one",
+      "id": "index_service",
       "status": "public_schema_verified_equity_unverified",
       "history_observations": null
     },
     {
-      "id": "algoseek",
+      "id": "us_market_data",
       "status": "configuration_missing",
       "history_observations": null
     },
     {
-      "id": "coinpaprika",
+      "id": "crypto_prices",
       "status": "latest_verified_price_history_stored",
       "history_observations": 730
     },

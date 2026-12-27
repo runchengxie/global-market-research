@@ -9,6 +9,7 @@ const percent = new Intl.NumberFormat(locale, { style: "percent", minimumFractio
 const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 3 });
 const show = (value: number | null, ratio = false) => value === null ? "N/A" : (ratio ? percent : number).format(value);
 const evidence = t.evidence as Record<string, string>;
+const sourceNames = t.sourceNames as Record<string, string>;
 const providers = t.providers as Record<string, string>;
 const blocked = t.blocked as Record<string, string>;
 const groups = [{ id: "HK", title: t.hk }, { id: "US", title: t.us }, { id: "MULTI", title: t.multi }];
@@ -25,7 +26,7 @@ const report = `https://github.com/runchengxie/global-market-research/blob/main/
   <div class="result-group"><h3>{t.crypto}</h3><p class="detail">{t.cryptoLimit}</p><div class="result-scroll"><table class="results-table"><thead><tr><th>{t.strategy}</th><th>{t.pnl}</th><th>{t.fills}</th><th>{t.inventory}</th><th>{t.evidenceLabel}</th></tr></thead><tbody>
     {snapshot.results.filter(row => row.market === "CRYPTO").map(row => <tr data-result-id={row.id} data-metrics={JSON.stringify(row.metrics)} data-total-return="null" data-evidence={row.evidence}><th scope="row"><code>{row.strategy}</code></th><td>{show(row.metrics.total_pnl)}</td><td>{show(row.metrics.fill_count)}</td><td>{show(row.metrics.max_absolute_inventory)}</td><td><span class="result-status">{evidence[row.evidence]}</span></td></tr>)}
   </tbody></table></div></div>
-  <h3>{t.provider}</h3><p class="detail">{t.providerNote}</p><div class="result-scroll"><table class="results-table"><thead><tr><th>{t.provider}</th><th>{t.status}</th><th>{t.history}</th></tr></thead><tbody>{snapshot.providers.map(provider => <tr><th scope="row"><code>{provider.id}</code></th><td>{providers[provider.id]}</td><td>{show(provider.history_observations)}</td></tr>)}</tbody></table></div>
+  <h3>{t.provider}</h3><p class="detail">{t.providerNote}</p><div class="result-scroll"><table class="results-table"><thead><tr><th>{t.provider}</th><th>{t.status}</th><th>{t.history}</th></tr></thead><tbody>{snapshot.providers.map(provider => <tr><th scope="row">{sourceNames[provider.id]}</th><td>{providers[provider.id]}</td><td>{show(provider.history_observations)}</td></tr>)}</tbody></table></div>
   <p class="detail">{t.gateway}</p><h3>{t.blockedTitle}</h3><ul class="validation-limits">{snapshot.blocked.map(id => <li>{blocked[id]}</li>)}</ul>
   <a class="text-link" href={report}>{t.details} ↗</a>
   <p><a class="text-link" href={acceptanceGuide}>{t.acceptanceGuide} ↗</a></p>

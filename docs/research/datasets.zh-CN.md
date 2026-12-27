@@ -89,7 +89,7 @@ python -m competition_tools.team data inspect --config /absolute/private/team.to
 
 [Summary 最终日线](https://databento.com/docs/datasets/equs-summary)包含盘后成交量，约在美东 20:15 发布。午夜的 bar 时间戳不代表数据可用时间。记录会区分发布时点假设与本次取得数据的时间，不保证历史可用时间。后续策略接入必须处理复权，并在输入实际可用后才能成交。
 
-CoinPaprika Business 是独立候选数据源。早期本机检查在 TLS 阶段失败。后续不带密钥的 `/v1/key/info` 探测收到 HTTP403 HTML 边缘服务响应。响应来自边缘服务，尚未取得认证后的 API JSON，密钥和套餐状态仍待确认。本次没有交付 CoinPaprika 采集器。
+商业加密资产行情服务是独立候选数据源。早期本机检查在 TLS 阶段失败。后续不带密钥的 `/v1/key/info` 探测收到 HTTP403 HTML 边缘服务响应。响应来自边缘服务，尚未取得认证后的 API JSON，密钥和套餐状态仍待确认。本次没有交付该服务的采集器。
 
 下载锁阻止两个 CLI 同时修改同一版本。进程异常退出后，需先确认进程和断点，再人工处理失效锁。工具不会自动抢锁，也不更新共享 `current` 或 `latest`。
 
@@ -111,7 +111,7 @@ CoinPaprika Business 是独立候选数据源。早期本机检查在 TLS 阶段
 
 `ibkr` 目前仅提供明确配置的一个月 Paper 历史数据试验。需安装可选 `broker-data` 环境，以外部 `credential_file` 指定 `host`、`port`、`client_id`，并通过合约列表指定 `product`、`con_id`、`exchange`、`currency`。`price_basis` 必须为 `split_adjusted`，[IBKR文档](https://www.interactivebrokers.com/docs/tws-api/doc/md/historical-bars)说明 `TRADES` 调整拆股但不调整分红。只接受本机 Paper 端口4002，只读连接、请求 RTH `TRADES` 日线后断开，并保留空结果或部分结果。它不执行多年或全市场下载，试验成功不代表请求范围完整。批量券商下载需等待实际连接及成分、价格前提满足。
 
-本子系统对 Algoseek、外部指标、Index One 和 CoinPaprika 目前只给出准备状态及阻塞项，不猜测带认证的下载端点。`PROVIDER_CONTRACT_UNVERIFIED` 不代表供应商没有相应产品。其他已有接线保持原状，缺少权限不会触发付费请求或自动换源。
+本子系统对美股行情、外部指标、指数及加密资产行情服务目前只给出准备状态及阻塞项，不猜测带认证的下载端点。`PROVIDER_CONTRACT_UNVERIFIED` 不代表供应商没有相应产品。其他已有接线保持原状，缺少权限不会触发付费请求或自动换源。
 
 ## 契约与证据
 
