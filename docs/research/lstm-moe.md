@@ -38,7 +38,7 @@ Bundles contain configuration, source revision, environment, input hashes, sampl
 
 ## Public presentation
 
-The [interactive research page](https://runchengxie.github.io/global-market-research/research/lstm-moe/) uses explicitly synthetic data until a particular real projection has documented publication rights and owner approval. It lazy-loads ECharts when requested, offers zoom and model selection, and retains an accessible numeric table. Confusion matrices belong in ordinary tables; no measured counts are invented for the synthetic interface. Existing public research snapshots are unchanged.
+The [interactive research page](https://runchengxie.com/global-market-research/research/lstm-moe/) uses explicitly synthetic data until a particular real projection has documented publication rights and owner approval. It lazy-loads ECharts when requested, offers zoom and model selection, and retains an accessible numeric table. Confusion matrices belong in ordinary tables; no measured counts are invented for the synthetic interface. Existing public research snapshots are unchanged.
 
 See the [full design](../superpowers/specs/2026-11-06-lstm-moe-integration-design.md) for the study's limitations and secondary experiments. Passing tests or completing a run does not establish profitable trading or authorize execution.
 

@@ -1,6 +1,6 @@
 # Crypto research follow-up
 
-[简体中文](crypto-followup.zh-CN.md) · [Original evidence](crypto-evidence.md) · [Public journal](https://runchengxie.github.io/global-market-research/research/crypto-evidence/#research-journal)
+[简体中文](crypto-followup.zh-CN.md) · [Original evidence](crypto-evidence.md) · [Public journal](https://runchengxie.com/global-market-research/research/crypto-evidence/#research-journal)
 
 This round supports keeping the models small. A 39-fit, five-epoch four-hour comparison found negative mean forecast skill for all learned families, including the dense MoE. Its learned gate did not improve the mean skill over the parameter-matched single LSTM or the equal-expert model. This is a feasibility screen, not evidence of convergence, statistical superiority or a new independent holdout.
 

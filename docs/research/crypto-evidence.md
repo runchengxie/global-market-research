@@ -1,6 +1,6 @@
 # BTC/ETH prices and external daily indicators
 
-[简体中文](crypto-evidence.zh-CN.md) · [Measured public page](https://runchengxie.github.io/global-market-research/research/crypto-evidence/)
+[简体中文](crypto-evidence.zh-CN.md) · [Measured public page](https://runchengxie.com/global-market-research/research/crypto-evidence/)
 
 The fixed 1h/4h Ridge screen does not support a prediction gain from the retained external daily indicators. All learned arms have negative mean-fold MSE skill against the fit-only mean prior, and factor arms are worse than price-only in this snapshot. Most learned rules hold cash under the frozen 20bp hurdle. A zero median return is not evidence of profitable prediction. The experiment, data preparation and first pre-outcome forecasts are complete engineering records; historical availability and independent prospective evidence remain incomplete.
 

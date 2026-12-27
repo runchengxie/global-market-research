@@ -38,7 +38,7 @@ uv run --locked --extra predictive --extra neural python -m equity_lab.study.seq
 
 ## 公开展示
 
-[交互研究页面](https://runchengxie.github.io/global-market-research/zh-CN/research/lstm-moe/) 默认使用明确标记的合成数据；真实投影要有具体发布权证明和资料所有者审阅。按需加载 ECharts，支持缩放和切换模型，保留可访问数值表。混淆矩阵适合普通表格，界面样例不编造实测数量。既有公开研究快照保持原样。
+[交互研究页面](https://runchengxie.com/global-market-research/zh-CN/research/lstm-moe/) 默认使用明确标记的合成数据；真实投影要有具体发布权证明和资料所有者审阅。按需加载 ECharts，支持缩放和切换模型，保留可访问数值表。混淆矩阵适合普通表格，界面样例不编造实测数量。既有公开研究快照保持原样。
 
 完整限制及后续实验见[设计文档](../superpowers/specs/2026-11-06-lstm-moe-integration-design.zh-CN.md)。测试通过、实验跑完都不等于策略盈利，也不构成执行授权。
 
