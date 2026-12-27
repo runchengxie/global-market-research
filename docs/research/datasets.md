@@ -102,7 +102,7 @@ Raw CSV, dated instrument mappings, normalized per-symbol CSV, coverage, calenda
 
 The [final Summary daily bar](https://databento.com/docs/datasets/equs-summary) includes post-market volume and is published at approximately 20:15 America/New_York. Its midnight bar timestamp is not its availability time. The receipt distinguishes this publication assumption from observed acquisition time and does not certify historical availability. A future strategy integration must resolve adjustments and execute only after its inputs were available.
 
-CoinPaprika Business remains a separate candidate. Earlier local checks failed at TLS; a later keyless `/v1/key/info` probe reached an HTTP403 HTML edge response. It was not an authenticated API JSON response and does not establish an invalid key or a verified plan. No CoinPaprika acquisition adapter is delivered here.
+A commercial crypto price feed remains a separate candidate. Earlier local checks failed at TLS; a later keyless `/v1/key/info` probe reached an HTTP403 HTML edge response. It was not an authenticated API JSON response and does not establish an invalid key or a verified plan. No acquisition adapter for this service is delivered here.
 
 An acquisition lock prevents two CLI runs from modifying the same version. After a crash, inspect the owning process and retained checkpoint before manually removing a stale lock. The tools do not break locks automatically or update shared `current`/`latest` pointers.
 
@@ -143,7 +143,7 @@ A current list must remain `fixed_current`. Neither SPY nor a current constituen
 
 `ibkr` offers an explicit one-month Paper historical-data pilot only. Use the optional `broker-data` profile, an external `credential_file` containing only `host`, `port`, `client_id`, and an explicit contract list with `product`, `con_id`, `exchange`, `currency`. Only loopback Paper port 4002 is accepted. Use `price_basis=split_adjusted`: [IBKR documents](https://www.interactivebrokers.com/docs/tws-api/doc/md/historical-bars) `TRADES` bars as split-adjusted, not dividend-adjusted. It connects read-only, requests daily RTH `TRADES`, disconnects, and retains empty/partial outcomes. It does not run a multi-year or full-universe broker download. A successful pilot is not complete requested coverage. Use the separate v2 mode below for a bounded fixed pool; historical index membership remains unverified.
 
-Algoseek, Provider C, Index One and CoinPaprika currently expose readiness blockers in this subsystem, not guessed authenticated download endpoints. `PROVIDER_CONTRACT_UNVERIFIED` does not mean their service has no such product. Existing provider integrations elsewhere remain unchanged. Missing access never causes a paid request or silent source substitution.
+The US market, daily indicator, index and crypto price feeds currently expose readiness blockers in this subsystem, not guessed authenticated download endpoints. `PROVIDER_CONTRACT_UNVERIFIED` does not mean their service has no such product. Existing provider integrations elsewhere remain unchanged. Missing access never causes a paid request or silent source substitution.
 
 ## Contracts and evidence
 

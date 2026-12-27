@@ -146,7 +146,7 @@
     "limited": "股票实验中，港股仅使用一只股票，美股仅使用 SPY，不能据此验证选股或横截面排名。按交易名义金额计，港股固定成本为 30 bps，美股为 20 bps。",
     "cnn": "图像与 CNN 结果可能包含训练区间预测。保持原配置的 1,260 日训练窗口后，没有可用的 walk-forward fold。始终空仓不能算策略验证成功。",
     "rootLimit": "港股月频诊断也使用同一只股票，成本为 10 bps。区域轮动使用五只 ETF、10 bps 成本、原币价格和共同交易日，未完整覆盖汇率、分红、自融资持仓漂移及历史时点股票池。",
-    "cryptoLimit": "本轮检查使用了 2026 年 3 月 19 至 21 日的归档事件。交易场所、产品来源和时区仍待独立确认。maker 费率为零，延迟为 100 ms。归档独立于 CoinPaprika，实盘执行尚未验证。PnL 和回撤按绝对金额记录，缺少投入本金，无法换算成收益率。",
+    "cryptoLimit": "本轮检查使用了 2026 年 3 月 19 至 21 日的归档事件。交易场所、产品来源和时区仍待独立确认。maker 费率为零，延迟为 100 ms。归档独立于加密资产日线来源，实盘执行尚未验证。PnL 和回撤按绝对金额记录，缺少投入本金，无法换算成收益率。",
     "gateway": "Gateway 只读握手及一次港股历史请求成功，随后 error 1100 中断采集，一次重连被拒绝。没有调用下单方法。",
     "details": "完整方法、输入与配置指纹及限制",
     "providerNote": "发现接口已返回成功响应。历史数据权限、信息可用时点和交易接口仍需分别核实。本站仅展示研究汇总，原始授权数据和账户信息留在本地。",
@@ -159,11 +159,12 @@
       "archived_diagnostic": "来源未确认的回放",
       "native_currency_proxy": "原币价格代理"
     },
+    "sourceNames": {"external_daily": "外部日频指标", "index_service": "指数服务", "us_market_data": "美股市场数据", "crypto_prices": "加密资产行情", "ib_gateway": "券商网关"},
     "providers": {
       "external_daily": "发现接口可用，历史 PIT 未知",
-      "index_one": "schema 可用，股票覆盖未验证",
-      "algoseek": "未确认授权配置",
-      "coinpaprika": "最新 OHLCV 可用，已有日价格历史",
+      "index_service": "schema 可用，股票覆盖未验证",
+      "us_market_data": "未确认授权配置",
+      "crypto_prices": "最新 OHLCV 可用，已有日价格历史",
       "ib_gateway": "部分历史成功后断线"
     },
     "blocked": {

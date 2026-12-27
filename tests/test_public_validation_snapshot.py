@@ -24,9 +24,9 @@ def test_public_snapshot_has_only_reviewed_aggregate_fields():
     assert re.fullmatch(r"[a-f0-9]{40}", snapshot["code_revision"])
     assert {p["id"] for p in snapshot["providers"]} == {
         "external_daily",
-        "index_one",
-        "algoseek",
-        "coinpaprika",
+        "index_service",
+        "us_market_data",
+        "crypto_prices",
         "ib_gateway",
     }
     for provider in snapshot["providers"]:

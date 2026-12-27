@@ -146,7 +146,7 @@
     "limited": "HK equity-lab runs use one stock; US runs use SPY only. They cannot validate stock selection or cross-sectional ranking. Fixed costs are 30 bps for HK and 20 bps for US, per traded notional.",
     "cnn": "Image/CNN results can include in-sample predictions. No eligible walk-forward fold existed under the unchanged 1,260-day training window. A zero-position model is not a successful strategy.",
     "rootLimit": "Monthly HK diagnostics use the same one-stock subset at 10 bps. Regional rotation uses five ETFs at 10 bps, native-currency prices and a common calendar. FX, dividends, self-financing drift and point-in-time universes are not fully represented.",
-    "cryptoLimit": "Archived 19–21 March 2026 events passed the recorded checks. Venue/product provenance and timezone are unverified. Maker fee is zero and latency is 100 ms. This is neither CoinPaprika L2 data nor verified live execution. Absolute PnL/drawdown have no funded-capital return denominator.",
+    "cryptoLimit": "Archived 19–21 March 2026 events passed the recorded checks. Venue/product provenance and timezone are unverified. Maker fee is zero and latency is 100 ms. This is neither level-two data from the daily crypto feed nor verified live execution. Absolute PnL/drawdown have no funded-capital return denominator.",
     "gateway": "The read-only Gateway handshake and one HK history request succeeded, then error 1100 interrupted collection. One reconnect was refused. No order method was called.",
     "details": "Full methodology, input/config fingerprints and limitations",
     "providerNote": "A successful discovery request does not establish historical entitlement, point-in-time availability or a trading interface. Raw provider data and account details are excluded.",
@@ -159,17 +159,18 @@
       "archived_diagnostic": "Unverified-source replay",
       "native_currency_proxy": "Native-currency proxy"
     },
+    "sourceNames": {"external_daily": "External daily indicators", "index_service": "Index service", "us_market_data": "US market data", "crypto_prices": "Crypto prices", "ib_gateway": "Broker gateway"},
     "providers": {
       "external_daily": "Discovery works; historical PIT unknown",
-      "index_one": "Schema works; equity coverage unverified",
-      "algoseek": "No authorized configuration verified",
-      "coinpaprika": "Latest OHLCV works; daily price history stored",
+      "index_service": "Schema works; equity coverage unverified",
+      "us_market_data": "No authorized configuration verified",
+      "crypto_prices": "Latest OHLCV works; daily price history stored",
       "ib_gateway": "Partial history, then disconnected"
     },
     "blocked": {
       "external_daily_us_overlay": "An indicator-based US allocation is an idea, not an implemented end-to-end strategy. Historical publication timing remains unknown.",
       "hk_ranker": "The full external HK XGBoost/PIT ranker is not implemented here. A complete licensed historical stock universe was not obtained.",
-      "crypto_four_sources": "The four named providers do not supply a verified venue/product L2 + trades + funding snapshot for this maker simulator.",
+      "crypto_four_sources": "The four data sources do not supply a verified venue/product L2 + trades + funding snapshot for this maker simulator.",
       "execution": "Research packages have no broker wiring. HK v1 schema alignment, order identity mapping and the supervised Paper lifecycle remain unresolved."
     },
     "acceptanceGuide": "Input receipts, experiment acceptance and remaining integration work"
