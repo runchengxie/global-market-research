@@ -48,6 +48,10 @@ const chineseUrl = getRelativeLocaleUrl("zh-CN", localePath, { normalizeLocale: 
           <option value="dark">{appearance.dark}</option>
         </select>
       </label>
+    <div hidden class="edition-tools">
+      <details><summary>{(isEnglish ? en : zh).edition.contents}</summary><ol></ol></details>
+      <button type="button" data-print-edition>{(isEnglish ? en : zh).edition.print}</button>
+    </div>
     </nav>
     <script is:inline>
       const themeSelect = document.getElementById("theme-preference");
@@ -62,4 +66,40 @@ const chineseUrl = getRelativeLocaleUrl("zh-CN", localePath, { normalizeLocale: 
     <slot />
     <footer><a href="/global-market-research/third-party-notices.txt">{(isEnglish ? en : zh).footer.notices}</a></footer>
   </body>
+  <script>
+    import {printCharts} from '../scripts/print-charts';
+    const tools = document.querySelector<HTMLElement>('.edition-tools');
+    if (tools) {
+      const list = tools.querySelector('ol')!;
+      const index = tools.querySelector('details')!;
+      const refresh = () => {
+        const rows = Array.from(document.querySelectorAll<HTMLElement>('main figure > figcaption:first-of-type'))
+          .filter(caption => caption.getClientRects().length && caption.innerText.trim());
+        list.replaceChildren(...rows.map(caption => {
+          const row = document.createElement('li');
+          const jump = document.createElement('button');
+          jump.type = 'button';
+          jump.textContent = caption.innerText.trim();
+          jump.onclick = () => {
+            index.open = false;
+            const figure = caption.closest('figure')!;
+            if (!figure.hasAttribute('tabindex')) figure.tabIndex = -1;
+            figure.focus({preventScroll:true});
+            figure.scrollIntoView({block:'start'});
+          };
+          row.append(jump);
+          return row;
+        }));
+        index.hidden = !rows.length;
+        return rows.length;
+      };
+      index.ontoggle = () => { if (index.open) refresh(); };
+      const print = tools.querySelector<HTMLButtonElement>('[data-print-edition]')!;
+      print.onclick = async () => {
+        print.disabled = true;
+        try { await printCharts(); } finally { print.disabled = false; }
+      };
+      tools.hidden = !refresh() && !tools.querySelector('a');
+    }
+  </script>
 </html>

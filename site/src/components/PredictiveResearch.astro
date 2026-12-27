@@ -18,8 +18,9 @@ const prefix=`/global-market-research/${locale==='en'?'':'zh-CN/'}`;
  <script type="application/json" data-predictive-config set:html={JSON.stringify({locale,t}).replaceAll('<','\\u003c')} />
 </section>
 <script>
+ import {observeChart} from '../scripts/print-charts';
  const root=document.getElementById('equity-predictive');
- if(root){const observer=new IntersectionObserver(async entries=>{if(!entries.some(e=>e.isIntersecting))return;observer.disconnect();try{const {mountPredictive}=await import('../scripts/predictive-charts.mjs');mountPredictive(root);}catch(error){console.error('Predictive chart unavailable; table remains available',error);}}, {rootMargin:'200px'});observer.observe(root);}
+ if(root){observeChart(root, async () => {try{const {mountPredictive}=await import('../scripts/predictive-charts.mjs');mountPredictive(root);}catch(error){console.error('Predictive chart unavailable; table remains available',error);}});}
 </script>
 <style>
 section { margin:2rem 0 4rem;border-top:1px solid var(--line);padding-top:2rem;min-width:0; }

@@ -260,6 +260,7 @@ def _allowed_source(relative_path: PurePosixPath) -> bool:
         "tests/low-turnover.test.mjs",
         "tests/low-turnover.spec.mjs",
         "src/scripts/bar-ink.ts",
+        "src/scripts/print-charts.ts",
         "src/scripts/comparison-charts.mjs",
         "src/scripts/comparison-state.mjs",
         "src/i18n/comparison-en.json",

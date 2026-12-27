@@ -1,4 +1,5 @@
 {
+  "edition": {"contents": "List of figures", "print": "Print / Save PDF"},
   "appearance": {
     "label": "Appearance",
     "system": "System",

@@ -52,16 +52,16 @@ const prefix=`/global-market-research/${locale==='en'?'':'zh-CN/'}`;
   <dl class="quality-facts">{[[t.dailyRows,facts.data_quality.daily.rows],[t.unusable,facts.data_quality.daily.invalid_ohlc_rows],[t.identity,facts.data_quality.daily.unresolved_identity_rows],[t.minuteRows,facts.data_quality.minute.rows],[t.regularRows,facts.data_quality.minute.regular_rows]].map(([label,value])=><div><dt>{label}</dt><dd>{new Intl.NumberFormat(locale).format(Number(value))}</dd></div>)}</dl>
   <p class="detail">{t.minuteScope}</p>
  </>}
- <p class="detail">{t.future}</p><a href={`${prefix}docs/strategy-comparison/`}>{t.guide} ↗</a>
+ <p class="detail">{t.future}</p><a class="edition-source" href={`${prefix}docs/strategy-comparison/`}>{t.guide} ↗</a>
  <script type="application/json" data-comparison-config set:html={JSON.stringify({locale,t}).replaceAll('<','\\u003c')}/>
 </section>
 <script>
+ import {observeChart} from '../scripts/print-charts';
  document.querySelectorAll('[data-comparison-market]').forEach(root=>{
-  const observer=new IntersectionObserver(async entries=>{
-   if(!entries.some(entry=>entry.isIntersecting))return;observer.disconnect();
+  observeChart(root, async () => {
    try{const {mountComparison}=await import('../scripts/comparison-charts.mjs');mountComparison(root);}
    catch(error){console.error('Comparison chart unavailable; evidence tables remain available',error);}
-  },{rootMargin:'200px'});observer.observe(root);
+  });
  });
 </script>
 <style>

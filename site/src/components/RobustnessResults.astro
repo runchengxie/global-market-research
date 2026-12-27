@@ -48,13 +48,13 @@ const groups=summarizeRobustness(snapshot,{market:'US',feeBps:20});
  </>}
 </section>
 <script>
+ import {observeChart} from '../scripts/print-charts';
  const root=document.getElementById('robustness');
  if(root?.dataset.ready==='pending'){
-  const observer=new IntersectionObserver(async entries=>{
-   if(!entries.some(e=>e.isIntersecting))return;observer.disconnect();
+  observeChart(root, async () => {
    try{const {mountRobustness}=await import('../scripts/robustness-charts.mjs');mountRobustness(root);}
    catch(error){const config=JSON.parse(root.querySelector('[data-robustness-config]')!.textContent!);root.querySelector('[data-robustness-status]')!.textContent=config.t.loadError;root.dataset.ready='error';console.error('Robustness charts could not load',error);}
-  },{rootMargin:'200px'});observer.observe(root);
+  });
  }
 </script>
 <style>

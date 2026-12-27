@@ -71,16 +71,16 @@ const substitute=(text:string,values:Record<string,number>)=>Object.entries(valu
   <h3>{t.qualityTitle}</h3><dl class="lt-quality">{[[t.identity,facts.security.unresolved_candidate_days],[t.primary,facts.security.primary_announcements_reviewed],[t.actionMatches,facts.security.seed_split_boundary_matches],[t.jumps,facts.security.large_raw_boundary_jumps]].map(([label,value])=><div><dt>{label}</dt><dd>{number(Number(value),0)}</dd></div>)}</dl><p class="detail">{t.qualityBody}</p>
  </>}
  <h3>{t.observationTitle}</h3><p class="detail">{t.observationBody}</p>
- <div class="lt-links"><a href={`${prefix}docs/strategy-comparison/`}>{t.guide} ↗</a>{market==='equity'&&<a href={`${prefix}${view==='factor'?'strategies':'factors'}/#market-us`}>{view==='factor'?t.strategyLink:t.factorLink} ↗</a>}</div>
+ <div class="lt-links"><a class="edition-source" href={`${prefix}docs/strategy-comparison/`}>{t.guide} ↗</a>{market==='equity'&&<a href={`${prefix}${view==='factor'?'strategies':'factors'}/#market-us`}>{view==='factor'?t.strategyLink:t.factorLink} ↗</a>}</div>
  <script type="application/json" data-lt-config set:html={JSON.stringify({locale,t}).replaceAll('<','\\u003c')}/>
 </section>
 <script>
+ import {observeChart} from '../scripts/print-charts';
  document.querySelectorAll('[data-lt-facts]').forEach(root=>{
-  const observer=new IntersectionObserver(async entries=>{
-   if(!entries.some(entry=>entry.isIntersecting))return;observer.disconnect();
+  observeChart(root, async () => {
    try{const {mountLowTurnover}=await import('../scripts/low-turnover-charts.mjs');mountLowTurnover(root);}
    catch(error){console.error('Research charts unavailable; complete evidence tables remain readable',error);root.setAttribute('data-lt-ready','error');}
-  },{rootMargin:'200px'});observer.observe(root);
+  });
  });
 </script>
 <style>

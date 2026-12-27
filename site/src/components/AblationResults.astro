@@ -39,13 +39,13 @@ const groups=snapshot?summarizeAblations(snapshot,{market:"US",feeBps:20}):[];
  </>:<p>{t.unavailable}</p>}
 </section>
 <script>
+ import {observeChart} from '../scripts/print-charts';
  const root=document.getElementById("ablation");
  if(root?.dataset.ready==="pending"){
-  const observer=new IntersectionObserver(async entries=>{
-   if(!entries.some(e=>e.isIntersecting))return;observer.disconnect();
+  observeChart(root, async () => {
    try{const {mountAblationCharts}=await import("../scripts/ablation-charts.mjs");mountAblationCharts(root);}
    catch(error){const config=JSON.parse(root.querySelector("[data-ablation-config]")!.textContent!);root.querySelector("[data-ablation-status]")!.textContent=config.t.loadError;root.dataset.ready="error";console.error("Ablation charts could not load",error);}
-  },{rootMargin:"200px"});observer.observe(root);
+  });
  }
 </script>
 <style>
