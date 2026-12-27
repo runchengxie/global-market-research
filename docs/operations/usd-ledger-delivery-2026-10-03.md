@@ -77,7 +77,7 @@ order lifecycle. No account information, positions or return figures are publish
    Futures require their own settlement/margin capability; both fail closed now.
 4. Provider status remains as recorded in the
    [FX validation update](provider-fx-validation-2026-10-02.md): Index One FX
-   queries authenticated, precision needs resolution; AIVIX endpoints need
+   queries authenticated, precision needs resolution; Provider C endpoints need
    confirmation; QuantZone factor observations/PIT semantics are not verified.
 5. International v2 targets remain interchange-only. The execution runner still
    rejects them before broker/journal side effects. Broker execution is unchanged.

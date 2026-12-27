@@ -11,7 +11,7 @@ Minimum checks:
    first validation.
 3. Confirm the evidence record contains `run_id`, `strategy_id`,
    `environment`, `started_at`, and `events_file`.
-4. Never put IBKR credentials, RQData licenses, AIVIX keys, or account data in
+4. Never put IBKR credentials, RQData licenses, Provider C keys, or account data in
    committed files or evidence JSON.
 5. A live run requires both explicit live environment guards and human
    supervision. The runner must not infer live permission from a config file.

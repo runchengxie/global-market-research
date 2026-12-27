@@ -45,7 +45,7 @@ All candidates/objectives are frozen without choosing historical winners. The ca
 
 ## Crypto transfer question
 
-Evaluate retained grain separately from service capability. In the inspected inputs, the complete eight-product Binance study is daily; the BTC/ETH AIVIX factor snapshot is daily and has no independent historical availability evidence; the hourly DEX pilot is blocked. Do not infer complete hourly prices from hourly API support, factor timestamps or archive packaging. Daily bars are not book events. A subsequent BTC/ETH spot4h/1h screen should first establish immutable causal OHLCV coverage, missing intervals, price/quote identity, execution delay and cost sensitivity. Keep derivatives funding and maker assumptions out until matching data/accounting exist. Finer bars do not create proportionally independent observations.
+Evaluate retained grain separately from service capability. In the inspected inputs, the complete eight-product Binance study is daily; the BTC/ETH External daily indicator snapshot is daily and has no independent historical availability evidence; the hourly DEX pilot is blocked. Do not infer complete hourly prices from hourly API support, factor timestamps or archive packaging. Daily bars are not book events. A subsequent BTC/ETH spot4h/1h screen should first establish immutable causal OHLCV coverage, missing intervals, price/quote identity, execution delay and cost sensitivity. Keep derivatives funding and maker assumptions out until matching data/accounting exist. Finer bars do not create proportionally independent observations.
 
 See [the research page](https://runchengxie.github.io/global-market-research/research/lstm-moe/) and [frozen-model diagnostics](sequence-diagnostics.md).
 

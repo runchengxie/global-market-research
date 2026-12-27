@@ -1,4 +1,4 @@
-"""AIVIX / Cryptoracle indicator requests with optional backup credentials."""
+"""Cryptoracle indicator requests with optional backup credentials."""
 
 from .client import (
     CryptoracleAPIError,

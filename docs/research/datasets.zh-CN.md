@@ -111,7 +111,7 @@ CoinPaprika Business 是独立候选数据源。早期本机检查在 TLS 阶段
 
 `ibkr` 目前仅提供明确配置的一个月 Paper 历史数据试验。需安装可选 `broker-data` 环境，以外部 `credential_file` 指定 `host`、`port`、`client_id`，并通过合约列表指定 `product`、`con_id`、`exchange`、`currency`。`price_basis` 必须为 `split_adjusted`，[IBKR文档](https://www.interactivebrokers.com/docs/tws-api/doc/md/historical-bars)说明 `TRADES` 调整拆股但不调整分红。只接受本机 Paper 端口4002，只读连接、请求 RTH `TRADES` 日线后断开，并保留空结果或部分结果。它不执行多年或全市场下载，试验成功不代表请求范围完整。批量券商下载需等待实际连接及成分、价格前提满足。
 
-本子系统对 Algoseek、AIVIX、Index One 和 CoinPaprika 目前只给出准备状态及阻塞项，不猜测带认证的下载端点。`PROVIDER_CONTRACT_UNVERIFIED` 不代表供应商没有相应产品。其他已有接线保持原状，缺少权限不会触发付费请求或自动换源。
+本子系统对 Algoseek、外部指标、Index One 和 CoinPaprika 目前只给出准备状态及阻塞项，不猜测带认证的下载端点。`PROVIDER_CONTRACT_UNVERIFIED` 不代表供应商没有相应产品。其他已有接线保持原状，缺少权限不会触发付费请求或自动换源。
 
 ## 契约与证据
 

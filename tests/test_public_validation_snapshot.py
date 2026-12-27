@@ -23,7 +23,7 @@ def test_public_snapshot_has_only_reviewed_aggregate_fields():
     assert snapshot["schema_version"] == 1
     assert re.fullmatch(r"[a-f0-9]{40}", snapshot["code_revision"])
     assert {p["id"] for p in snapshot["providers"]} == {
-        "aivix",
+        "external_daily",
         "index_one",
         "algoseek",
         "coinpaprika",

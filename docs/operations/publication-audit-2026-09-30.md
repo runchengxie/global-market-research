@@ -19,7 +19,7 @@ The repository is now named `runchengxie/2026-quant-competition`. The user autho
 | Material | Earlier discrepancy | Maintained source |
 |---|---|---|
 | Rules, README, schedule, and analysis | Earlier September–December schedule | Organizer's public rules dated 2026-09-23: registration closes 2026-10-23 23:59 HKT; trading runs 2026-10-26 00:00 through 2027-01-27 06:00 HKT. |
-| Strategy and MVP notes | Historical wording could imply a final strategy selection | The English docs label the Hong Kong PIT and AIVIX U.S. ETF directions as research candidates; neither is stated as selected or registered. |
+| Strategy and MVP notes | Historical wording could imply a final strategy selection | The English docs label the Hong Kong PIT and Provider C U.S. ETF directions as research candidates; neither is stated as selected or registered. |
 
 Source: [FundConnectHK public competition rules](https://fundconnecthk.com/quant-league/legal/competition-rules/).
 

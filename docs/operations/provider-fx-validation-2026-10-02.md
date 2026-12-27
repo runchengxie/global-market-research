@@ -14,7 +14,7 @@ The returned candidate FX values had at most two decimal places; HKDUSD had one 
 
 Official references: [operation catalog](https://api.indexone.io/schema), [OpenAPI specification](https://indexone.io/openapi.json), [execution-engine documentation](https://indexone.io/docs/reference/execution-engine).
 
-## Cryptoracle / AIVIX
+## External indicator service
 
 The configured host matches the [official authentication documentation](https://cryptoracle.gitbook.io/cryptoracle-docs/cryptoracle-open-api-v2.1/authentication.md). A small supported-token query used the documented `X-API-KEY` header and JSON request body.
 

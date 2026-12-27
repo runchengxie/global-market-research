@@ -34,7 +34,7 @@ The trading-stage score comprises net return (25%), Sharpe ratio (35%), maximum 
 
 The competition account uses an Activity Flex Query and the read-only data permissions required by the competition. Teams should not provide their IBKR login password to the platform. Flex access is intended for competition data retrieval and scoring; it does not grant trading or money-transfer permissions. The query must include all subitems of Trades, Cash Transactions, and Net Asset Value (NAV) Summary in Base. Keep authorization valid through verification and retain official broker records for reconciliation.
 
-The AIVIX alternative-data award has eight places. Applicants must apply in the team portal, actually use AIVIX data, and explain how it contributes to the strategy. The official page governs award details and benefits.
+The alternative-data award has eight places. Applicants must apply in the team portal, actually use data from the designated provider, and explain how it contributes to the strategy. The official page governs award details and benefits.
 
 ## Intellectual property and follow-up cooperation
 

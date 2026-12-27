@@ -1,5 +1,5 @@
 {
-  "title": "BTC/ETH: do AIVIX factors add information?",
+  "title": "BTC/ETH: do external daily indicators improve forecasts?",
   "stage": "MEASURED RETROSPECTIVE SCREEN",
   "intro": "Verified hourly prices, a fixed linear experiment and pre-outcome observation receipts. Historical factor availability remains unverified.",
   "findings": {
@@ -13,7 +13,7 @@
   "prices": "Hourly spot prices",
   "priceScope": "{hours} verified 1h bars and {four} derived 4h bars per asset; BTCUSDT and ETHUSDT, raw USDT prices.",
   "period": "Historical coverage",
-  "factorTitle": "AIVIX factor snapshot",
+  "factorTitle": "External daily indicator snapshot",
   "factorScope": "{rows} daily observations, two assets and three indicator IDs. A daily factor is not an hourly factor.",
   "factorAvailability": "Historical first publication and revision policy have not been independently verified. Indicator definitions are not yet independently confirmed; these are factor-augmentation tests, not established sentiment alpha.",
   "methodTitle": "One fixed question, four learned arms",
@@ -83,9 +83,9 @@
   "unavailable": "Not defined",
   "arms": {
     "price_only": "Price-only Ridge",
-    "factor_proxy_24h": "AIVIX +24h proxy",
-    "factor_delayed_72h": "AIVIX +72h proxy",
-    "factor_shift_7d": "AIVIX +24h, shifted 7d",
+    "factor_proxy_24h": "External indicators +24h proxy",
+    "factor_delayed_72h": "External indicators +72h proxy",
+    "factor_shift_7d": "External indicators +24h, shifted 7d",
     "prior": "Fit-only mean prior",
     "cash": "Cash",
     "holding": "Buy and hold",

@@ -1,5 +1,5 @@
 {
-  "title": "BTC/ETH：AIVIX 因子有没有提供增量？",
+  "title": "BTC/ETH：外部日频指标能提高预测准确率吗？",
   "stage": "实测历史筛查",
   "intro": "完整小时行情、固定线性实验与结果发生前的预测记录。历史因子的可得时间仍未核验。",
   "findings": {
@@ -13,7 +13,7 @@
   "prices": "现货小时行情",
   "priceScope": "BTCUSDT、ETHUSDT 每资产各有 {hours} 根完整小时线，以及由其派生的 {four} 根四小时线；计价为 USDT 原始价格。",
   "period": "历史覆盖区间",
-  "factorTitle": "AIVIX 因子快照",
+  "factorTitle": "外部日频指标快照",
   "factorScope": "{rows} 条日频观测，覆盖两个资产和三个指标ID。日频因子不会因匹配小时行情而变成小时因子。",
   "factorAvailability": "历史首次发布时间和修订规则尚未独立核验，指标定义也仍待确认。因此这里称为因子增量实验，不把结果解释成已验证的情绪收益。",
   "methodTitle": "固定一个问题，比较四组线性方案",
@@ -83,8 +83,8 @@
   "unavailable": "不可定义",
   "arms": {
     "price_only": "仅价格 Ridge",
-    "factor_proxy_24h": "AIVIX 延迟24小时假设",
-    "factor_delayed_72h": "AIVIX 延迟72小时假设",
+    "factor_proxy_24h": "外部指标延迟24小时假设",
+    "factor_delayed_72h": "外部指标延迟72小时假设",
     "factor_shift_7d": "24小时假设再错位7天",
     "prior": "拟合段均值先验",
     "cash": "现金",

@@ -1,8 +1,8 @@
-# BTC/ETH price and AIVIX evidence
+# BTC/ETH prices and external daily indicators
 
 [简体中文](crypto-evidence.zh-CN.md) · [Measured public page](https://runchengxie.github.io/global-market-research/research/crypto-evidence/)
 
-The fixed 1h/4h Ridge screen does not support a prediction gain from the retained AIVIX factors. All learned arms have negative mean-fold MSE skill against the fit-only mean prior, and factor arms are worse than price-only in this snapshot. Most learned rules hold cash under the frozen 20bp hurdle. A zero median return is not evidence of profitable prediction. The experiment, data preparation and first pre-outcome forecasts are complete engineering records; historical availability and independent prospective evidence remain incomplete.
+The fixed 1h/4h Ridge screen does not support a prediction gain from the retained external daily indicators. All learned arms have negative mean-fold MSE skill against the fit-only mean prior, and factor arms are worse than price-only in this snapshot. Most learned rules hold cash under the frozen 20bp hurdle. A zero median return is not evidence of profitable prediction. The experiment, data preparation and first pre-outcome forecasts are complete engineering records; historical availability and independent prospective evidence remain incomplete.
 
 ## Inputs and scope
 
@@ -10,7 +10,7 @@ The immutable BTCUSDT/ETHUSDT spot snapshot covers 2024-10-01 through 2026-10-01
 
 [Binance's archive specification](https://github.com/binance/binance-public-data) documents interval support, checksum files, archive revisions and the spot timestamp switch to microseconds from January 2025. Preserve downloaded bytes and their checksums; a later download is a new input version.
 
-The external owner retains 2,280 daily AIVIX records for BTC/ETH and three indicator IDs: `CO-A-02-03`, `CO-S-01-01`, `CO-S-01-05`. The five-field contract is `asset`, `indicator`, `period_start_utc`, `period_end_utc`, `value`. Definitions, historical first publication and revision policy have not been independently confirmed. The historical point-in-time factor arm remains blocked. The closed public projection exposes only aggregate results and provenance hashes.
+Provider C is a public alias for the external indicator source. The external snapshot contains 2,280 daily records for BTC/ETH and three indicator IDs: `CO-A-02-03`, `CO-S-01-01`, `CO-S-01-05`. The five-field contract is `asset`, `indicator`, `period_start_utc`, `period_end_utc`, `value`. Definitions, historical first publication and revision policy have not been independently confirmed. The historical point-in-time factor arm remains blocked. The closed public projection exposes only aggregate results and provenance hashes.
 
 ## Fixed screen and measurements
 

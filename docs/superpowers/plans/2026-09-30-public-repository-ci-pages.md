@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Preserve the Python requirement `>=3.12,<3.13`.
-- Do not place AIVIX, Index One, IBKR, or account credentials in Git, workflow logs, Pages, or artifacts.
+- Do not place Provider C, Index One, IBKR, or account credentials in Git, workflow logs, Pages, or artifacts.
 - GitHub Actions uses mocks and local fixtures only; it must not connect to IB Gateway or external provider APIs.
 - Repository code and Pages are public only after the history, release asset, and site content audit passes.
 - Pages contains project context and sanitized results only; no positions, live performance, exact model parameters, raw provider data, credentials, or account details.
@@ -141,6 +141,6 @@ Expected: remaining matches are either source-history notes explicitly marked hi
 - [ ] **Step 5: Verify** public repository access, Pages URL/HTTPS, latest Pages deployment, workflow permissions, branch protection or ruleset, and visible release assets.
 - [ ] **Step 6: Record the resulting public URLs and settings** without adding private operational values; commit the final publication record.
 
-### Follow-up workstream: AIVIX + Index One + IB Gateway strategy validation
+### Follow-up workstream: External indicators + Index One + IB Gateway strategy validation
 
 Create a separate implementation plan after mapping the research workspace and validating account entitlements. The execution repository's current supported target schema is limited to `JP` and `US`; the candidate must first confirm that US ETF targets map correctly through market normalization and IBKR contract qualification. The follow-up plan must specify provider response models, point-in-time cutoff semantics, frozen target manifest, Index One weight reconciliation, three-way baseline comparison, and supervised Paper order lifecycle. Do not place provider API keys in the GitHub CI workflows or Pages site.
