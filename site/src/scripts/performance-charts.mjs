@@ -1,3 +1,4 @@
+import './bar-ink.ts';
 import * as echarts from "echarts/core";
 import { LineChart,BarChart,ScatterChart,HeatmapChart } from "echarts/charts";
 import { GridComponent,TooltipComponent,LegendComponent,DataZoomComponent,DatasetComponent,AriaComponent,VisualMapComponent } from "echarts/components";

@@ -35,7 +35,7 @@ for(const locale of ['en','zh-CN'])for(const market of ['equity','crypto']){
   await root.locator('.comparison-plots').screenshot({path:testInfo.outputPath(`${market}-${locale}-desktop.png`)});
   await page.setViewportSize({width:390,height:844});
   await page.getByLabel(locale==='en'?'Appearance':'外观').selectOption('dark');
-  await expect(root).toHaveAttribute('data-comparison-ink','rgb(233, 231, 224)');
+  await expect(root).toHaveAttribute('data-comparison-ink','rgb(242, 239, 231)');
   expect(await root.getAttribute('data-comparison-facts')).toBe(original);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
   await root.locator('.comparison-plots').screenshot({path:testInfo.outputPath(`${market}-${locale}-mobile-dark.png`)});

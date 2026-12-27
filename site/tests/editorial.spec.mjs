@@ -83,7 +83,7 @@ for(const locale of ['en','zh-CN'])test(`${locale}: editorial topic pages retain
   if(route==='docs/')await expect(page.locator('main [data-doc-slug]')).toHaveCount(17);
   for(const theme of ['light','dark']){
    await page.locator('#theme-preference').selectOption(theme);
-   await expect(page.locator('body')).toHaveCSS('background-color',theme==='light'?'rgb(246, 244, 239)':'rgb(23, 27, 32)');
+   await expect(page.locator('body')).toHaveCSS('background-color',theme==='light'?'rgb(250, 249, 245)':'rgb(28, 28, 26)');
    const failures=await page.evaluate(()=>{
     const rgb=c=>c.match(/[\d.]+/g).slice(0,3).map(Number);
     const luminance=c=>rgb(c).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
@@ -114,7 +114,7 @@ test('long localized market labels and unavailable storage retain a usable homep
  await page.setViewportSize({width:390,height:844});await page.goto('/global-market-research/zh-CN/');
  await page.locator('[data-home-market]').first().evaluate(el=>el.textContent+='较长的研究标签'.repeat(15));
  await page.locator('#theme-preference').selectOption('dark');
- await expect(page.locator('body')).toHaveCSS('background-color','rgb(23, 27, 32)');
+ await expect(page.locator('body')).toHaveCSS('background-color','rgb(28, 28, 26)');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.locator('#theme-preference').focus();
  expect(await page.locator('#theme-preference').evaluate(el=>getComputedStyle(el).outlineStyle)).not.toBe('none');

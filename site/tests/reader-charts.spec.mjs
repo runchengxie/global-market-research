@@ -31,7 +31,7 @@ test('predictive evidence preserves null scores, locales and no-JS tables',async
   await expect(root.locator('tbody tr').nth(1).locator('td').nth(1)).toHaveText(locale==='en'?'Undefined':'无法计算');
   await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.getByLabel(locale==='en'?'Appearance':'外观').selectOption('dark');
-  await expect(root).toHaveAttribute('data-chart-ink','rgb(233, 231, 224)');
+  await expect(root).toHaveAttribute('data-chart-ink','rgb(242, 239, 231)');
   await root.screenshot({path:testInfo.outputPath(`predictive-${locale}.png`)});
  }
  expect(errors).toEqual([]);
