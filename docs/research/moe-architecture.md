@@ -1,6 +1,6 @@
 # MoE and LSTM, explained visually
 
-[简体中文](moe-architecture.zh-CN.md) · [Interactive topic](https://runchengxie.github.io/global-market-research/research/moe-architecture/)
+[简体中文](moe-architecture.zh-CN.md) · [Interactive topic](https://runchengxie.com/global-market-research/research/moe-architecture/)
 
 The independent teaching topic explains a window of history, last-row routing, complete LSTM experts, weighted hidden representations and one shared output head. Existing stock and crypto research pages link to it without replacing their evidence or charts. The related CNN link does not imply the CNN study uses MoE.
 

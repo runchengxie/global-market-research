@@ -1,6 +1,6 @@
 # BTC/ETH 价格与外部日频指标证据
 
-[English](crypto-evidence.md) · [公开实测页面](https://runchengxie.github.io/global-market-research/zh-CN/research/crypto-evidence/)
+[English](crypto-evidence.md) · [公开实测页面](https://runchengxie.com/global-market-research/zh-CN/research/crypto-evidence/)
 
 这轮固定小时/四小时 Ridge 筛查没有支持保留 外部日频指标带来预测增量。所有学习组的平均折MSE都差于拟合段均值先验，因子组也差于仅价格组。固定20基点收益门槛下，多数学习规则保持空仓；净收益中位数为零不能证明预测有效。数据准备、历史实验和首批预先预测已经形成工程记录，历史可得时间与独立前瞻证据仍不完整。
 

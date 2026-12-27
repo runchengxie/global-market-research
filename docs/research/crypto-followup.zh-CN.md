@@ -1,6 +1,6 @@
 # 加密研究后续探索
 
-[English](crypto-followup.md) · [原始实验](crypto-evidence.zh-CN.md) · [公开研究记录](https://runchengxie.github.io/global-market-research/zh-CN/research/crypto-evidence/#research-journal)
+[English](crypto-followup.md) · [原始实验](crypto-evidence.zh-CN.md) · [公开研究记录](https://runchengxie.com/global-market-research/zh-CN/research/crypto-evidence/#research-journal)
 
 本轮结果支持先保持模型简单。四小时数据上39次拟合、固定五轮训练的对照中，所有模型族相对训练段先验的平均预测误差改善都为负。稠密MoE的可学习门控没有优于参数接近的单LSTM或等权专家。这是可行性探索，不能证明训练已收敛、统计优势或新的独立留出表现。
 

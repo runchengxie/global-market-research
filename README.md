@@ -1,6 +1,6 @@
 # Global Market Research
 
-[简体中文](README.zh-CN.md) · [Project website](https://runchengxie.github.io/global-market-research/) · [Documentation](docs/README.md)
+[简体中文](README.zh-CN.md) · [Project website](https://runchengxie.com/global-market-research/) · [Documentation](docs/README.md)
 LSTM/MoE research: [protocol and commands](docs/research/lstm-moe.md).
 
 An experimental [Java Paper execution service](docs/operations/java-paper-execution.md) adds an independent PostgreSQL ledger and official IBKR adapter. Its CLI stays offline; Python remains the operational executor.
@@ -27,7 +27,7 @@ New here? Start with an offline example. It uses made-up data, runs on your comp
 
 Trying a strategy on past prices is called a backtest. It helps you inspect the strategy's behavior, but it cannot promise future returns.
 
-The website separates [strategy performance](https://runchengxie.github.io/global-market-research/strategies/), [factor research](https://runchengxie.github.io/global-market-research/factors/) and the [project guide with offline demos](https://runchengxie.github.io/global-market-research/docs/project/). The equity prediction study publishes ranking results. The four separate daily rule signals still need independent IC, grouped-return and signal-decay tests. See [workflow modules](docs/architecture.md#workflow-modules-in-one-repository) for code ownership inside this independently deliverable repository.
+The website separates [strategy performance](https://runchengxie.com/global-market-research/strategies/), [factor research](https://runchengxie.com/global-market-research/factors/) and the [project guide with offline demos](https://runchengxie.com/global-market-research/docs/project/). The equity prediction study publishes ranking results. The four separate daily rule signals still need independent IC, grouped-return and signal-decay tests. See [workflow modules](docs/architecture.md#workflow-modules-in-one-repository) for code ownership inside this independently deliverable repository.
 
 ## Run your first example
 
@@ -35,7 +35,7 @@ The website separates [strategy performance](https://runchengxie.github.io/globa
 2. Follow the [offline quickstart](docs/operations/team-quickstart.md) to install the packages and choose a folder outside the code checkout for data and results.
 3. Run the equity demo first. It creates sample data and a backtest report. The same guide also includes a crypto demo.
 
-No account credentials or market-data subscription is needed for these demos. To browse before installing anything, open the [project website](https://runchengxie.github.io/global-market-research/).
+No account credentials or market-data subscription is needed for these demos. To browse before installing anything, open the [project website](https://runchengxie.com/global-market-research/).
 
 ## How far along is the project?
 
@@ -53,4 +53,4 @@ Installation for development, test commands and website builds are in the [devel
 
 [Retrospective daily study](docs/research/real-data-study.md)
 
-[Project documentation](https://runchengxie.github.io/global-market-research/docs/)
+[Project documentation](https://runchengxie.com/global-market-research/docs/)

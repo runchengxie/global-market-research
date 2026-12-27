@@ -1,6 +1,6 @@
 # 用动态示意看懂 MoE 与 LSTM
 
-[English](moe-architecture.md) · [交互讲解专题](https://runchengxie.github.io/global-market-research/zh-CN/research/moe-architecture/)
+[English](moe-architecture.md) · [交互讲解专题](https://runchengxie.com/global-market-research/zh-CN/research/moe-architecture/)
 
 独立讲解专题依次说明历史窗口、读取最后一行的门控、完整 LSTM 专家、隐藏表示的加权混合与共享输出层。原有美股和加密研究页只增加入口，证据及图表仍保留原样。CNN 相关链接不会暗示 CNN 实验采用 MoE。
 
