@@ -18,7 +18,7 @@ test('incremental evidence keeps selectors charts tables and locales consistent'
   expect(JSON.parse(facts).equity.fit_attempts).toBe(45);
   await page.setViewportSize({width:390,height:844});
   await page.getByLabel(locale==='en'?'Appearance':'外观').selectOption('dark');
-  await expect(equity).toHaveAttribute('data-chart-ink','rgb(233, 231, 224)');
+  await expect(equity).toHaveAttribute('data-chart-ink','rgb(242, 239, 231)');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
   await equity.screenshot({path:testInfo.outputPath(`incremental-equity-${locale}.png`)});
   await page.goto(`${prefix}strategies/#incremental-crypto`);
