@@ -19,9 +19,9 @@ See the [official public rules page](https://fundconnecthk.com/quant-league/lega
 Potential categories include market-neutral/relative-value, systematic directional, long-only/index enhancement, and hybrid/other. The team's current candidates are:
 
 - Hong Kong Point-in-Time fundamental and cross-sectional stock ranking.
-- A U.S. ETF portfolio driven in part by AIVIX crypto sentiment signals.
+- A U.S. ETF portfolio driven in part by Provider C crypto sentiment signals.
 
-Both require data-entitlement checks, out-of-sample validation, transaction-cost analysis, and Paper execution before a selection. Only one strategy may be registered for the team account. AIVIX award eligibility requires application through the team portal, actual use of the data, and a clear explanation of its contribution.
+Both require data-entitlement checks, out-of-sample validation, transaction-cost analysis, and Paper execution before a selection. Only one strategy may be registered for the team account. Provider C award eligibility requires application through the team portal, actual use of the data, and a clear explanation of its contribution.
 
 To qualify for awards, a strategy must maintain either an average daily position rate of at least 50% with no more than 10 cumulative flat trading days, or average daily turnover of at least 100%. The current rules specify arithmetic daily averages. Intraday trading followed by a close-out is not a flat day. Teams failing both eligibility routes may keep participating but do not advance to defense/award candidacy. Confirm the remaining exposure, turnover and calendar details with the organizer.
 
@@ -41,7 +41,7 @@ The trading window is roughly three months, which may provide few observations f
 
 For the Hong Kong equity candidate, choose a benchmark that matches the actual tradable universe, such as the Hang Seng Index or Hang Seng Composite Index, subject to final universe coverage and organizer confirmation. Useful diagnostics include annualized excess return, tracking error, information ratio, maximum and active drawdown, turnover, monthly benchmark hit rate, sector active exposure, and size/value/momentum exposures.
 
-For the U.S. ETF candidate, validate the availability and publication timestamps of AIVIX observations, survivorship-safe ETF data, market calendar alignment, FX and transaction costs, and how the strategy maintains competition eligibility. Index One calculations should use the same frozen portfolio-weight manifest that feeds the execution target file, followed by an independent weight reconciliation.
+For the U.S. ETF candidate, validate the availability and publication timestamps of Provider C observations, survivorship-safe ETF data, market calendar alignment, FX and transaction costs, and how the strategy maintains competition eligibility. Index One calculations should use the same frozen portfolio-weight manifest that feeds the execution target file, followed by an independent weight reconciliation.
 
 ## 6. Supporting project work
 

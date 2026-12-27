@@ -11,7 +11,7 @@ Move the international competition research baseline from native-currency fixed-
 
 - Five regional equity ETF historical series and five explicitly qualified IBKR FX series are locally available. Canadian XIU history remains unavailable.
 - Index One authenticated FX queries work, but the queried values are too coarsely represented to adopt for high-precision HKD valuation. Equity/ETF adjusted-price coverage is not verified.
-- AIVIX documented token-list endpoints returned 404. Provider-specific endpoint confirmation is pending; no crypto signal is available yet.
+- Provider C documented token-list endpoints returned 404. Provider-specific endpoint confirmation is pending; no crypto signal is available yet.
 - Competition `AGENTS.md` assigns research/backtest/raw-data ownership outside the execution repository.
 - `quant-platform/AGENTS.md` assigns reusable backtest/accounting mechanisms to quant-platform, data acquisition to quant-market-data-platform, and strategy hypotheses/parameters to the private research layer. No provider, credential or real dataset may be added to quant-platform.
 - Existing platform helpers include `portfolio_backtester.execution_ledger`, `trade_accounting` and backend trade accounting. Their single-currency, shared-lot and/or A-share settlement assumptions require explicit adaptation. `quant_execution_engine.fx` reads static environment/config rates; it is not a historical as-of FX series engine. Never use it to backfill historical valuations.

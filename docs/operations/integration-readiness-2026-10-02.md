@@ -26,7 +26,7 @@ This update supplements the earlier [local readiness check](local-readiness-2026
 - Invalid/nonfinite prices, duplicate dates and negative/nonfinite volumes were checked. Bars later than the local-date cutoff were excluded, including an Australian bar beyond that cutoff.
 - Effective post-warmup sample: 2024-12-02 to 2026-09-30, 423 common-date observations. Momentum and defended variants use prior-date signals and monthly rebalancing.
 - This is a native-currency price proxy, not an investable USD NAV: FX conversion, dividends, total-return accounting, venue-session alignment and independent out-of-sample selection remain unverified. The legacy Sharpe calculation assumes 252 annual observations despite the smaller common calendar; treat it as a diagnostic proxy.
-- No AIVIX, Index One or QuantZone observations were used. This is an ETF equity research subset, not the requested complete ETF/equity/futures portfolio.
+- No Provider C, Index One or QuantZone observations were used. This is an ETF equity research subset, not the requested complete ETF/equity/futures portfolio.
 - A research v2 manifest with three targets parsed successfully. The current execution runner rejected it as designed without journal creation or broker submission. No holdings or strategy parameters are published here.
 
 ### Contract integration
@@ -40,6 +40,6 @@ This update supplements the earlier [local readiness check](local-readiness-2026
 
 1. Resolve Canadian history permissions or explicitly approve a revised research universe.
 2. Add FX and corporate-action/total-return accounting, with regional availability timestamps and reproducible lineage.
-3. Validate AIVIX and Index One responses and actual index coverage; provider configuration alone is not an integration test.
+3. Validate Provider C and Index One responses and actual index coverage; provider configuration alone is not an integration test.
 4. Assess QuantZone factor formula/version, PIT timestamps, revisions, universe and research/publication rights before consuming observations.
 5. Design capital/FX sizing, multi-market contract qualification and risk controls before enabling v2 Paper execution; validate account mode and supervise order acknowledgment, cancellation, fills, reconnection and reconciliation.

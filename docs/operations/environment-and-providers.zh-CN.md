@@ -10,7 +10,7 @@
 
 执行程序读取进程环境变量，不会自动加载 dotenv 文件。启动前，需要把所需值加载进进程环境。密钥、账户信息、订单日志、服务商原始响应和运行产物都不能提交到 Git。
 
-## AIVIX 与 Cryptoracle
+## 外部指标服务
 
 在私人 `.env` 中设置 `CRYPTORACLE_API_KEY`，需要备用密钥时再设置 `CRYPTORACLE_API_KEY_BACKUP`，然后加载到进程环境。[客户端](../../src/adapters/cryptoracle/client.py)读取这两个值及 `CRYPTORACLE_API_BASE_URL`。
 

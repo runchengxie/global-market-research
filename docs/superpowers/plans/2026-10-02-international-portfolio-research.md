@@ -15,7 +15,7 @@
 - Use local runs while GitHub Actions quota is unavailable; never place provider or broker credentials in tests, artifacts, Git, Pages, or CI.
 - IBKR Paper is the only execution environment; this plan adds no live order path and submits no orders.
 - Do not add the QuantZone SDK or authenticated requests until market coverage, point-in-time/revision semantics, quotas, price, and research/publication rights are confirmed.
-- AIVIX/Cryptoracle is limited to the declared digital-asset sleeve; missing or stale observations disable only that overlay.
+- External indicator service is limited to the declared digital-asset sleeve; missing or stale observations disable only that overlay.
 - Futures outputs must retain contract month, multiplier, tick size, currency, expiry, and roll identity; never represent them as an equity ticker/weight alone.
 - Publish no raw licensed responses, credentials, account identifiers, holdings, orders, or unverified returns.
 
@@ -109,7 +109,7 @@
 
 ## Self-Review
 
-- Spec coverage: factor provenance and QuantZone conditions are covered in Tasks 1–3; local safety and verification in Task 4; ETF/equity/futures sleeves and target v2 are explicit follow-on work in Task 5. AIVIX, Index One, and supervised IBKR Paper gates remain covered by the design spec and are not enabled by this initial factor-contract increment.
+- Spec coverage: factor provenance and QuantZone conditions are covered in Tasks 1–3; local safety and verification in Task 4; ETF/equity/futures sleeves and target v2 are explicit follow-on work in Task 5. Provider C, Index One, and supervised IBKR Paper gates remain covered by the design spec and are not enabled by this initial factor-contract increment.
 - Step clarity: each first four tasks names exact files, interface/behavior, and local commands. Task 5 is deliberately a gated follow-on because the repo does not yet contain validated PIT equity/futures manifests; it forbids fabricating those inputs.
 - Type consistency: `FactorDefinition` supplies catalog scope/licensing metadata; `FactorObservation` supplies timestamped values; eligibility consumes the definition and explicit market/purpose; point-in-time eligibility consumes the observation and cutoff.
 - Review Focus coverage: timestamp leakage and duplicate conflicts are tested in Task 1; incomplete and cross-market definitions in Task 2; futures metadata and cross-market alignment are explicit gates in Task 5 before the respective implementation.

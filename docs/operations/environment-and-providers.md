@@ -7,7 +7,7 @@ Offline demos need none of the credentials below. Read this page when configurin
 
 Use the keys in `.env.example` as a template for a private `.env` stored outside this checkout. The template contains public placeholders only. Use a single `.env` file rather than a separate `.env.local`. The runner reads process environment variables and does not automatically load dotenv files; load the required values into the process environment before starting it. Never commit credentials, account details, order logs, raw provider responses or run artifacts.
 
-## AIVIX / Cryptoracle backup key
+## External indicator service backup key
 
 Set `CRYPTORACLE_API_KEY` and optionally `CRYPTORACLE_API_KEY_BACKUP` in `.env`, then load them into the process environment. The [Cryptoracle client](../../src/adapters/cryptoracle/client.py) reads both keys and `CRYPTORACLE_API_BASE_URL`:
 

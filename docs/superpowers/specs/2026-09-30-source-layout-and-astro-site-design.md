@@ -80,7 +80,7 @@ All maintained Python command-line tools move from `scripts/` to `src/competitio
 - Move files without changing runtime behavior; use focused commits or a focused PR so path changes are reviewable.
 - Update `AGENTS.md` organization guidance and all documented commands that refer to old top-level Python paths.
 - Do not copy quant-platform source or add a local-path dependency as part of this work.
-- Do not combine AIVIX endpoint investigation, Index One strategy logic, or IB Gateway recovery with this repository-structure/site migration.
+- Do not combine Provider C endpoint investigation, Index One strategy logic, or IB Gateway recovery with this repository-structure/site migration.
 
 ## Acceptance criteria
 

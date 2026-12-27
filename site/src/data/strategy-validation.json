@@ -4,7 +4,7 @@
   "code_revision": "ca6f4bc6f13fa933594cfe3f1823d800b42bb930",
   "providers": [
     {
-      "id": "aivix",
+      "id": "external_daily",
       "status": "discovery_verified_pit_unknown",
       "history_observations": 2280
     },
@@ -536,7 +536,7 @@
     }
   ],
   "blocked": [
-    "aivix_us_overlay",
+    "external_daily_us_overlay",
     "hk_ranker",
     "crypto_four_sources",
     "execution"

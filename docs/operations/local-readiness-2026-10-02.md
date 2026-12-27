@@ -9,7 +9,7 @@ Baseline: main at `a5f5720`. This is a local software check, not a strategy perf
 - Six synthetic ETF series successfully exercised the existing backtest CLI. Synthetic performance metrics must not be presented as market evidence.
 - A separate synthetic v1 Hong Kong target artifact passed target validation, weight limits and dry-run rebalancing: 10 intents, no broker submission attempted.
 - The configured local Paper Gateway TCP endpoint was reachable. No IBKR API handshake, contract qualification, market-data entitlement, order acknowledgment or fill was verified.
-- Backtest and execution preflight are separate probes: they are not an end-to-end signal-to-order strategy run. AIVIX, Index One and QuantZone signals were not used.
+- Backtest and execution preflight are separate probes: they are not an end-to-end signal-to-order strategy run. Provider C, Index One and QuantZone signals were not used.
 - The international v2 contract remains in a separate, unmerged development worktree. This check uses main's v1 execution path only.
 
 Local inputs and reports are stored under the ignored `runs/readiness-2026-10-02/` directory. The synthetic target quantities are test inputs, not capital-sized orders.

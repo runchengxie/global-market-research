@@ -35,7 +35,7 @@ Current execution accepts v1 targets. The published v1 JSON schema supports JP/U
 
 ## Research status
 
-The team is comparing a Hong Kong point-in-time fundamental/ranking portfolio and a U.S. ETF idea using AIVIX crypto sentiment. Neither has been finalized or registered for the competition. Data rights, out-of-sample evidence, account permissions and supervised Paper behavior still need validation.
+The team is comparing a Hong Kong point-in-time fundamental/ranking portfolio and a U.S. ETF idea using Provider C crypto sentiment. Neither has been finalized or registered for the competition. Data rights, out-of-sample evidence, account permissions and supervised Paper behavior still need validation.
 
 The [24-result strategy inventory](research/strategy-validation-2026-10-19.md) and [expanded-data evaluation](research/data-expansion-and-evaluation.md) describe different experiment sets. Keep their dates and limitations with the results. Neither demonstrates a complete data-to-order system or future profitability.
 

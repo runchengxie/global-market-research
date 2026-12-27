@@ -143,7 +143,7 @@ A current list must remain `fixed_current`. Neither SPY nor a current constituen
 
 `ibkr` offers an explicit one-month Paper historical-data pilot only. Use the optional `broker-data` profile, an external `credential_file` containing only `host`, `port`, `client_id`, and an explicit contract list with `product`, `con_id`, `exchange`, `currency`. Only loopback Paper port 4002 is accepted. Use `price_basis=split_adjusted`: [IBKR documents](https://www.interactivebrokers.com/docs/tws-api/doc/md/historical-bars) `TRADES` bars as split-adjusted, not dividend-adjusted. It connects read-only, requests daily RTH `TRADES`, disconnects, and retains empty/partial outcomes. It does not run a multi-year or full-universe broker download. A successful pilot is not complete requested coverage. Use the separate v2 mode below for a bounded fixed pool; historical index membership remains unverified.
 
-Algoseek, AIVIX, Index One and CoinPaprika currently expose readiness blockers in this subsystem, not guessed authenticated download endpoints. `PROVIDER_CONTRACT_UNVERIFIED` does not mean their service has no such product. Existing provider integrations elsewhere remain unchanged. Missing access never causes a paid request or silent source substitution.
+Algoseek, Provider C, Index One and CoinPaprika currently expose readiness blockers in this subsystem, not guessed authenticated download endpoints. `PROVIDER_CONTRACT_UNVERIFIED` does not mean their service has no such product. Existing provider integrations elsewhere remain unchanged. Missing access never causes a paid request or silent source substitution.
 
 ## Contracts and evidence
 

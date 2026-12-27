@@ -160,14 +160,14 @@
       "native_currency_proxy": "Native-currency proxy"
     },
     "providers": {
-      "aivix": "Discovery works; historical PIT unknown",
+      "external_daily": "Discovery works; historical PIT unknown",
       "index_one": "Schema works; equity coverage unverified",
       "algoseek": "No authorized configuration verified",
       "coinpaprika": "Latest OHLCV works; daily price history stored",
       "ib_gateway": "Partial history, then disconnected"
     },
     "blocked": {
-      "aivix_us_overlay": "AIVIX-driven US allocation is an idea, not an implemented end-to-end strategy. Historical publication timing remains unknown.",
+      "external_daily_us_overlay": "An indicator-based US allocation is an idea, not an implemented end-to-end strategy. Historical publication timing remains unknown.",
       "hk_ranker": "The full external HK XGBoost/PIT ranker is not implemented here. A complete licensed historical stock universe was not obtained.",
       "crypto_four_sources": "The four named providers do not supply a verified venue/product L2 + trades + funding snapshot for this maker simulator.",
       "execution": "Research packages have no broker wiring. HK v1 schema alignment, order identity mapping and the supervised Paper lifecycle remain unresolved."

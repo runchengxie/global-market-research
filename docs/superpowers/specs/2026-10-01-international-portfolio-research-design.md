@@ -12,7 +12,7 @@ The first round is broad in instrument type. It does not assume that every marke
 
 - The research direction is an international portfolio rather than an A-share strategy.
 - Initial candidate coverage includes ETFs, individual equities, and futures.
-- AIVIX, Index One, and IBKR are intended to participate in the research and validation workflow.
+- Provider C, Index One, and IBKR are intended to participate in the research and validation workflow.
 - Use IBKR Paper for supervised execution validation. Live trading is outside this design.
 - Research and checks should run locally while the GitHub Actions quota is unavailable. CI must never receive provider or broker credentials.
 
@@ -20,7 +20,7 @@ The first round is broad in instrument type. It does not assume that every marke
 
 - The competition rules permit products supported by the participating broker and the account's actual permissions. A team registers one strategy and one official competition account; multiple components must be presented as one combined or hybrid strategy.
 - The competition's award eligibility requires either average daily holding of at least 50% with no more than 10 flat trading days, or average daily turnover of at least 100%. Instrument eligibility and calculation details must be verified with the organizer before registration.
-- AIVIX's special award requires applying through the team portal, actually using the data in the competition strategy, and explaining its contribution; API availability alone does not qualify.
+- The external data provider’s special award requires applying through the team portal, actually using the data in the competition strategy, and explaining its contribution; API availability alone does not qualify.
 - Stocks below USD 1 or with trailing 30-day average daily turnover below USD 3 million are generally restricted to closing positions. Futures must not be used in a way that manufactures abnormal returns through illiquidity.
 - Cryptoracle documents net sentiment (`CO-A-02-03`), standardized sentiment momentum (`CO-S-01-01`), and cross-platform sentiment divergence (`CO-A-02-07/08`). These are candidate research inputs for digital-asset-related exposure, not assumed predictors for unrelated stocks, bonds, or futures.
 - The current public Index One operation catalog exposes securities reference data, stock EOD data, FX data, and index operations. It does not currently advertise an operation specifically for futures. The actual team API permissions, market coverage, and history depth remain to be confirmed.
@@ -38,7 +38,7 @@ Provider snapshots
   ├─ IBKR prices, contract metadata, and account permissions
   ├─ Index One supported securities, FX, and index/backtest operations
   ├─ QuantZone candidate A-share factor values/metadata (only after entitlement and PIT validation)
-  └─ AIVIX / Cryptoracle timestamped indicators for digital-asset exposure
+  └─ External indicator service timestamped indicators for digital-asset exposure
           ↓
 Point-in-time instrument and data manifest
   ├─ ETF sleeve
@@ -62,7 +62,7 @@ Each observation carries its provider timestamp, retrieval timestamp, period bou
 
 - **IBKR:** qualify actual contracts, verify account permissions, and provide Paper execution events. Market-data entitlements must be checked separately from TCP/API connectivity. Paper is the only execution environment in this design.
 - **Index One:** first use the live public schema and team permissions to inventory the exact supported operations. Use its prices, FX, index values, weights, or backtest functions only for verified supported instruments. Reconcile results against the same frozen target manifest used by execution. Do not assume its securities EOD operations cover futures. Use documented backtest-only endpoints for experiments; avoid arbitrary workflow execution or persistent index writes until the exact operation and permission are confirmed.
-- **AIVIX / Cryptoracle:** begin with a small, predeclared BTC/ETH sentiment set. Store the indicator ID, asset, provider period, publish/observation time, retrieval time, and response checksum. Test net sentiment, standardized sentiment momentum, and cross-platform divergence separately. A stale, missing, revised, or malformed input disables the AIVIX overlay for that decision and selects the documented baseline allocation; it does not invent a value or stop unrelated sleeves.
+- **External indicator service:** begin with a small, predeclared BTC/ETH sentiment set. Store the indicator ID, asset, provider period, publish/observation time, retrieval time, and response checksum. Test net sentiment, standardized sentiment momentum, and cross-platform divergence separately. A stale, missing, revised, or malformed input disables Provider C overlay for that decision and selects the documented baseline allocation; it does not invent a value or stop unrelated sleeves.
 - **QuantZone:** evaluate as a candidate A-share factor source, not as an assumed global data provider. Before use, verify eligible A-share markets/universes, factor definitions and versions, adjustment and survivorship treatment, historical depth, first-available/as-of timestamps, revisions, rate limits, price/terms, and permission to use factors in research and publish sanitized derived results. Preserve factor ID, formula/version, instrument identity, observation period, availability timestamp, retrieval timestamp, and source snapshot. For other markets, use its catalog only to generate hypotheses; reconstruct factors from region-appropriate data and refit/validate them independently. Do not transplant A-share ranks, thresholds, or factor values across markets without evidence.
 
 Provider keys stay in local environment configuration. They must not enter Git, GitHub workflow logs, Pages, run artifacts, or public test fixtures. Do not request or publish raw licensed provider responses.
@@ -74,7 +74,7 @@ Provider keys stay in local environment configuration. They must not enter Git, 
 - **Futures sleeve:** test only contracts with verified historical data and IBKR contract metadata. Model multiplier, margin, expiry, roll timing, roll cost, session calendar, and currency explicitly. Keep risk sizing in exposure/risk units as well as contract counts.
 - **Combined portfolio:** initially compare sleeve outputs using common reporting currency, portfolio NAV, risk budget, and timestamped rebalance dates. Do not combine sleeves into a competition candidate until each sleeve has a valid cost model and the combined portfolio passes exposure, drawdown, leverage/margin, liquidity, and contest eligibility checks.
 
-The AIVIX experiment compares a no-AIVIX baseline, a price-only risk overlay, and the same digital-asset sleeve with AIVIX data. Other sleeves remain unchanged in this experiment so any incremental effect can be attributed to the signal. The final combined allocation may use AIVIX only if it adds out-of-sample value after costs and does not jeopardize required holdings or risk limits.
+The Provider C experiment compares a baseline without external indicators, a price-only risk overlay, and the same digital-asset sleeve with data from the designated provider. Other sleeves remain unchanged in this experiment so any incremental effect can be attributed to the signal. The final combined allocation may use Provider C only if it adds out-of-sample value after costs and does not jeopardize required holdings or risk limits.
 
 ### Evaluation and output contracts
 
@@ -94,10 +94,10 @@ The execution handoff must be versioned to describe security and futures instrum
 
 ## Validation gates
 
-1. Inventory supported markets, asset classes, historical depth, timestamps, licensing, and rate limits for AIVIX, Index One, and IBKR without exposing keys.
-2. Confirm futures trading and data permissions in the Paper account and confirm with the organizer how futures, ETFs, cash, and the 50% holding/100% turnover tests are counted. If pursuing the AIVIX award, confirm the team-portal application is recorded and document how the signal affects the submitted strategy.
+1. Inventory supported markets, asset classes, historical depth, timestamps, licensing, and rate limits for Provider C, Index One, and IBKR without exposing keys.
+2. Confirm futures trading and data permissions in the Paper account and confirm with the organizer how futures, ETFs, cash, and the 50% holding/100% turnover tests are counted. If pursuing the alternative-data award, confirm the team-portal application is recorded and document how the signal affects the submitted strategy.
 3. Freeze a point-in-time data sample and instrument manifest for each sleeve; test exchange calendars, currencies, corporate actions, missing observations, and futures rolls.
-4. Reproduce each sleeve's backtest from its frozen inputs with costs and a held-out evaluation period. Compare the three AIVIX variants on matching dates.
+4. Reproduce each sleeve's backtest from its frozen inputs with costs and a held-out evaluation period. Compare the three external indicator variants on matching dates.
 5. Compare combined candidates and reject portfolios that fail broker, liquidity, drawdown, leverage/margin, contest eligibility, or data-quality gates.
 6. Version the target/lineage handoff and validate round-trip compatibility before enabling any Paper order submission.
 7. Complete supervised Paper qualification, submit/cancel/fill event handling, restart recovery, and reconciliation checks before calling the execution workflow operational.
@@ -106,7 +106,7 @@ The execution handoff must be versioned to describe security and futures instrum
 ## Out of scope
 
 - Live-money orders, unattended trading, or changes to production account permissions.
-- Treating AIVIX sentiment as a universal signal for global equities, bonds, or unrelated futures.
+- Treating Provider C sentiment as a universal signal for global equities, bonds, or unrelated futures.
 - Assuming Index One supports every exchange, ETF, equity, futures contract, or historical field before validating the live operation catalog and team entitlements.
 - Adding the QuantZone SDK or making authenticated API calls before confirming account access, actual A-share coverage, point-in-time/revision semantics, quotas, pricing, and use/publication terms.
 - Using A-share QuantZone factor values directly for non-A-share markets; only factor hypotheses may transfer before market-specific reconstruction and validation.

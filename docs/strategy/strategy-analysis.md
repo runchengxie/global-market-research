@@ -2,7 +2,7 @@
 
 ## 1. Purpose and status
 
-This document translates and updates historical research written in early September 2026 about the competition fit of non-A-share strategies in the team's GitHub projects. The current schedule follows the organizer's 2026-09-23 public rules. The team has not selected or registered its competition strategy. The Hong Kong equity candidate and the AIVIX-driven U.S. ETF candidate remain under review.
+This document translates and updates historical research written in early September 2026 about the competition fit of non-A-share strategies in the team's GitHub projects. The current schedule follows the organizer's 2026-09-23 public rules. The team has not selected or registered its competition strategy. The Hong Kong equity candidate and the indicator-based U.S. ETF candidate remain under review.
 
 The earlier version favored a long-only/index-enhancement strategy. That was a research recommendation, not a submitted registration decision. Compare the Hong Kong Point-in-Time (PIT) stock candidate and the U.S. ETF candidate on data availability, out-of-sample performance, competition eligibility, and supervised IBKR Paper execution before selecting one.
 
@@ -10,7 +10,7 @@ The earlier version favored a long-only/index-enhancement strategy. That was a r
 
 | Historical priority | Project / strategy | Market | Potential competition role | Assessment |
 |---|---|---|---|---|
-| S | Monthly PIT Hong Kong stocks with XGBoost Ranker | Hong Kong | Candidate | Original fit assessment; compare against the new AIVIX candidate. |
+| S | Monthly PIT Hong Kong stocks with XGBoost Ranker | Hong Kong | Candidate | Original fit assessment; compare against the new Provider C candidate. |
 | A | `hk-stock-allocation` | Hong Kong | Portfolio implementation evidence | Demonstrates conversion of signals into holdings and orders. |
 | A- | CNN walk-forward ranker | Hong Kong | Machine-learning research evidence | Demonstrates deep learning, calibration, and out-of-sample validation. |
 | B+ | Global futures | Global futures | Team capability evidence | Systematic modeling and risk allocation, but not a long-only equity-index strategy. |
@@ -97,7 +97,7 @@ It can demonstrate PIT data handling, sector neutralization, liquidity filters, 
 
 ### BTC multi-model strategy
 
-It can demonstrate high-frequency and microstructure machine learning. The original assessment did not prioritize it because its execution depends on OKX spot/perpetual markets. That assessment predates the AIVIX-driven U.S. ETF candidate and should not decide the current entry by itself.
+It can demonstrate high-frequency and microstructure machine learning. The original assessment did not prioritize it because its execution depends on OKX spot/perpetual markets. That assessment predates the indicator-based U.S. ETF candidate and should not decide the current entry by itself.
 
 ## 7. Historical application-text drafts
 
