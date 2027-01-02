@@ -3,6 +3,8 @@
 [English](README.md) · [项目网站](https://runchengxie.com/global-market-research/zh-CN/) · [文档目录](docs/README.zh-CN.md)
 LSTM/MoE 研究：[实验协议与运行命令](docs/research/lstm-moe.zh-CN.md)。
 
+只在两处维护待办。[代码与算法](docs/quant-series-inspiration-audit.zh-CN.md)跟踪数据准入、评估和执行工具，[策略探索](docs/research/strategy-comparison.zh-CN.md)记录每个假设的下一次对照。比赛期限和每次模拟运行的检查项留在操作规程中。
+
 试验性的 [Java Paper 执行服务](docs/operations/java-paper-execution.zh-CN.md)提供独立 PostgreSQL 账本和官方 IBKR 适配器。CLI 保持离线，实际执行仍由 Python 负责。
 
 这个项目研究全球市场的量化策略和因子。你可以用它整理行情数据、试跑交易策略，再把过程和结果保存下来。项目也保留了 2026 年香港量化交易比赛使用的基础设施。
