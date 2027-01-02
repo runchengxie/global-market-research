@@ -22,3 +22,5 @@
 - Competition rule interpretations, benchmark, and turnover threshold still require organizer confirmation.
 
 These results describe historical research on the available 20-stock daily snapshot only. They do not establish real-time market-data access or permission to place live orders.
+
+[Source results](../../artifacts/hk-baseline-2026-09-10.json) · [Compare studies](../research/strategy-comparison.md)
