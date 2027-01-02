@@ -12,7 +12,7 @@
   "devDependencies": {
     "@astrojs/markdown-remark": "7.3.5",
     "@playwright/test": "^1.64.1",
-    "astro": "7.4.5",
+    "astro": "7.4.7",
     "echarts": "6.1.0",
     "typescript": "7.0.2"
   },
