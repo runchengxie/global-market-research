@@ -3,6 +3,8 @@
 [简体中文](README.zh-CN.md) · [Project website](https://runchengxie.com/global-market-research/) · [Documentation](docs/README.md)
 LSTM/MoE research: [protocol and commands](docs/research/lstm-moe.md).
 
+Keep two active queues. [Engineering and algorithms](docs/quant-series-inspiration-audit.md) owns data admission, evaluation and execution tooling. [Strategy research](docs/research/strategy-comparison.md) owns the next comparison for each hypothesis. Competition deadlines and per-run Paper checks stay with their operating procedures.
+
 An experimental [Java Paper execution service](docs/operations/java-paper-execution.md) adds an independent PostgreSQL ledger and official IBKR adapter. Its CLI stays offline; Python remains the operational executor.
 
 This project studies quantitative strategies and factors across global markets. It includes tools for preparing data, testing ideas and tracking results, as well as the infrastructure used for the 2026 Hong Kong quantitative trading competition.
