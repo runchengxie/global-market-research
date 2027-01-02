@@ -2,7 +2,15 @@
 
 [简体中文](strategy-comparison.zh-CN.md)
 
-Longer validation completed all eight stock model blocks, without establishing a stable ranking advantage. The 20-session ranking correlations were negative in both windows. Crypto trend accounts beat the exposure control in 33 of 72 paired conditions, with a zero median return difference. The crypto observation protocol is now frozen after warmup recovery. It has accepted no forward observations.
+## Which comparisons merit another test?
+
+| Question | Evidence | Next check |
+|---|---|---|
+| Did longer validation help US ranking? | [All eight blocks](#evidence-follow-up) produced forecasts. Both historical windows still gave negative 20-session ranking correlations. | Check [next-session execution evidence](us-execution-evidence.md). Longer validation adds no independent dates. |
+| Did crypto trend beat matched exposure? | Trend won 33 of 72 pairs with a zero median return difference. | Warmup is complete. The frozen observation protocol has accepted no forward observations. |
+| Did volatility control improve cumulative returns? | The [20-stock Hong Kong study](../operations/hk-strategy-baseline-2026-09-10.md) returned 33.99% versus 35.44% for holding 2800. Drawdown fell from 20.56% to 19.87%. | Check historical constituents and executable prices. |
+| Did rotation beat equal weights? | Across [six ETFs](../operations/global-etf-rotation-baseline-2026-09-10.md) over 421 shared days, defended rotation returned 32.74% versus 35.81% equal weighted. | Reconcile native currencies and costs before comparing investable returns. |
+| Do early Japanese and Korean prices help A-share screening? | The [cross-market design](asia-crypto-signals.md) has no A-share prediction result yet. | Fix the 08:45 Beijing cutoff and measure incremental information over the US overnight baseline. |
 
 <a id="evidence-follow-up"></a>
 

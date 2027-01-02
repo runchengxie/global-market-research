@@ -15,3 +15,5 @@
 - No FX conversion or hedge is applied; equal weighting in native currencies is not investable portfolio accounting.
 - No real-time, bid/ask, depth, or order-level data is used.
 - This research strategy is separate from the Hong Kong competition strategy and does not establish competition eligibility.
+
+[Source results](../../artifacts/global-etf-rotation-2026-09-10.json) · [Compare studies](../research/strategy-comparison.md)
