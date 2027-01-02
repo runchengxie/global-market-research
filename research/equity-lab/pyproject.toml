@@ -15,7 +15,7 @@ dependencies = ["pandas>=2.2,<3", "numpy>=2,<3", "PyYAML>=6,<7", "matplotlib>=3.
 neural = ["torch==2.13.0"]
 predictive = [
     "exchange-calendars==4.13.2",
-    "pyarrow==23.0.1",
+    "pyarrow==26.0.1",
     "scikit-learn==1.7.2",
     "threadpoolctl==3.6.0",
 ]
